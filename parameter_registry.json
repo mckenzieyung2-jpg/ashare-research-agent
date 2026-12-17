@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-07-16T00:00:00.000Z",
+  "parameter_sets": [
+    {
+      "id": "multi_factor_cn_a_baseline_v1",
+      "version": "1.0.0",
+      "strategy": "multi_factor",
+      "scope": { "market": "CN_A", "symbol": "*", "regime": "*" },
+      "status": "validated",
+      "parameters": {
+        "buy_threshold": 65,
+        "sell_threshold": 35,
+        "weights": { "trend": 0.35, "momentum": 0.3, "volatility": 0.15, "volume": 0.2 }
+      },
+      "validation": {
+        "method": "governed_baseline",
+        "note": "Baseline registry entry; replace only after purged walk-forward promotion gates pass."
+      },
+      "trained_until": null,
+      "created_at": "2026-07-16T00:00:00.000Z"
+    }
+  ]
+}

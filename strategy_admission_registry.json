@@ -1,0 +1,88 @@
+{
+  "schema": "strategy_registry.v2",
+  "version": "2.0.0",
+  "updated_at": "2026-09-14",
+  "classification": "BACKTEST_RESEARCH_ONLY",
+  "required_gates": [
+    "source_rights", "deterministic_specification", "repaint_lookahead_audit",
+    "data_availability", "a_share_execution_compatibility", "market_regime_eligibility",
+    "regime_matched_walk_forward", "sealed_oos", "cost_liquidity_stress",
+    "shadow_incubation", "decay_review"
+  ],
+  "market_regime_policy": {
+    "schema": "regime_policy.v1",
+    "version": "1.0.0",
+    "allowed_regimes": ["trending_up", "sideways", "high_vol_down"],
+    "minimum_dominant_probability": 0.55,
+    "minimum_ecology_confidence": 45,
+    "unknown_or_ambiguous_result": "NO_TRADE",
+    "fixed_strategy_control_required": true,
+    "oos_router_comparison_required": true,
+    "new_entry_blocked_when": ["high_vol_down"],
+    "exit_evaluation_always_enabled": true,
+    "routes": {
+      "trend_expansion": ["breakout", "momentum_20", "ema_macd_vol", "ma_cross_10_30"],
+      "sideways_balanced": ["mean_reversion", "multi_factor"],
+      "mixed_or_conflicted": ["multi_factor"],
+      "crowding_rising": ["multi_factor", "mean_reversion"],
+      "risk_off": ["NO_TRADE"]
+    },
+    "note": "Shadow decision only. No scanner, backtest, parameter, paper, ledger, or order mutation before an approved new sealed OOS review."
+  },
+  "strategies": [
+    {
+      "strategy_id": "ema_macd_vol", "strategy_family": "trend_following", "maturity_status": "baseline_only",
+      "supported_regimes": ["trending_up", "sideways"], "preferred_regimes": ["trending_up"],
+      "eligible_regimes": ["sideways"], "suppressed_regimes": [], "blocked_new_entry_regimes": ["high_vol_down"],
+      "validated_parameter_set_ids": [], "required_data": ["daily_ohlcv"], "holding_horizon": "swing",
+      "risk_limits": {"position_cap": 0.1, "chase_allowed": false}
+    },
+    {
+      "strategy_id": "ma_cross_10_30", "strategy_family": "trend_following", "maturity_status": "baseline_only",
+      "supported_regimes": ["trending_up", "sideways"], "preferred_regimes": ["trending_up"],
+      "eligible_regimes": ["sideways"], "suppressed_regimes": [], "blocked_new_entry_regimes": ["high_vol_down"],
+      "validated_parameter_set_ids": [], "required_data": ["daily_ohlcv"], "holding_horizon": "swing",
+      "risk_limits": {"position_cap": 0.1, "chase_allowed": false}
+    },
+    {
+      "strategy_id": "momentum_20", "strategy_family": "momentum", "maturity_status": "baseline_only",
+      "supported_regimes": ["trending_up"], "preferred_regimes": ["trending_up"],
+      "eligible_regimes": [], "suppressed_regimes": ["sideways"], "blocked_new_entry_regimes": ["high_vol_down"],
+      "validated_parameter_set_ids": [], "required_data": ["daily_ohlcv", "volume_confirmation"], "holding_horizon": "short_swing",
+      "risk_limits": {"position_cap": 0.08, "chase_allowed": false}
+    },
+    {
+      "strategy_id": "mean_reversion", "strategy_family": "mean_reversion", "maturity_status": "baseline_only",
+      "supported_regimes": ["sideways"], "preferred_regimes": ["sideways"],
+      "eligible_regimes": [], "suppressed_regimes": ["trending_up"], "blocked_new_entry_regimes": ["high_vol_down"],
+      "validated_parameter_set_ids": [], "required_data": ["daily_ohlcv"], "holding_horizon": "short_swing",
+      "risk_limits": {"position_cap": 0.08, "chase_allowed": false}
+    },
+    {
+      "strategy_id": "breakout", "strategy_family": "breakout", "maturity_status": "baseline_only",
+      "supported_regimes": ["trending_up"], "preferred_regimes": ["trending_up"],
+      "eligible_regimes": [], "suppressed_regimes": ["sideways"], "blocked_new_entry_regimes": ["high_vol_down"],
+      "validated_parameter_set_ids": [], "required_data": ["daily_ohlcv", "volume_confirmation", "limit_state"], "holding_horizon": "short_swing",
+      "risk_limits": {"position_cap": 0.06, "chase_allowed": false}
+    },
+    {
+      "strategy_id": "multi_factor", "strategy_family": "multi_factor", "maturity_status": "baseline_only",
+      "supported_regimes": ["trending_up", "sideways"], "preferred_regimes": ["trending_up", "sideways"],
+      "eligible_regimes": [], "suppressed_regimes": [], "blocked_new_entry_regimes": ["high_vol_down"],
+      "validated_parameter_set_ids": ["multi_factor_cn_a_baseline_v1"], "required_data": ["daily_ohlcv", "cross_section"], "holding_horizon": "swing",
+      "risk_limits": {"position_cap": 0.08, "chase_allowed": false},
+      "registry_note": "The governed baseline is not proof of persistent alpha."
+    },
+    {
+      "strategy_id": "NO_TRADE", "strategy_family": "capital_preservation", "maturity_status": "system_guard",
+      "supported_regimes": ["unknown", "high_vol_down", "conflicted"], "preferred_regimes": ["high_vol_down"],
+      "eligible_regimes": [], "suppressed_regimes": [], "blocked_new_entry_regimes": [],
+      "validated_parameter_set_ids": [], "required_data": [], "holding_horizon": "none",
+      "risk_limits": {"position_cap": 0, "chase_allowed": false}
+    }
+  ],
+  "research_only_concepts": [
+    "leader_relay", "quality_recovery", "pullback_entry",
+    "event_momentum_with_confirmation", "theme_rotation", "market_neutral_research"
+  ]
+}

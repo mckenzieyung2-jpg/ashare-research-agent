@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "version": 1,
+    "last_updated": "2026-06-28"
+  },
+  "hypotheses": [
+    {
+      "hypothesis_id": "HYP_TECHNICAL_BREAKOUT_001",
+      "title": "scanner breakout test",
+      "family": "technical_breakout",
+      "owner": "Gabriella",
+      "status": "draft",
+      "regime_scope": [],
+      "universe_scope": "ashare_mainboard_liquid",
+      "holding_horizon_days": 5,
+      "rebalance_frequency": "daily",
+      "source_modules": [
+        "research_pipeline/pipeline_runner.js",
+        "research/alpha_research_runner.js"
+      ],
+      "factor_style": "scanner",
+      "last_validation_id": null,
+      "last_research_quality_score": null,
+      "capacity_notes": null,
+      "kill_conditions": [],
+      "created_at": "2026-06-28T14:18:47.678Z",
+      "updated_at": "2026-06-28T14:18:47.678Z"
+    }
+  ]
+}

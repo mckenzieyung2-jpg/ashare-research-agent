@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "description": "可复用选股筛选模板与评分权重",
+  "defaults": {
+    "price_min": null,
+    "price_max": null,
+    "pe_min": null,
+    "pe_max": 60,
+    "pb_max": 8,
+    "debt_ratio_max": 70,
+    "min_turnover_pct": 0.35,
+    "min_amount": 30000000,
+    "min_market_cap": 2000000000,
+    "max_market_cap": null,
+    "pct_chg_min": null,
+    "pct_chg_3d_min": null,
+    "breakout": false,
+    "volume_surge": false,
+    "exclude_sectors": [],
+    "limit": 20
+  },
+  "exclusions": {
+    "st": true,
+    "suspended": true,
+    "hot_money_pulse": {
+      "enabled": true,
+      "pct_3d_min": 15,
+      "turnover_min": 20,
+      "label": "游资脉冲型"
+    }
+  },
+  "condition_scores": {
+    "low_price": { "points": 20, "label": "低价" },
+    "price_in_range": { "points": 15, "label": "价格区间" },
+    "breakout": { "points": 25, "label": "突破" },
+    "volume_surge": { "points": 20, "label": "放量" },
+    "turnover_active": { "points": 15, "label": "换手活跃" },
+    "liquidity_ok": { "points": 10, "label": "流动性达标" },
+    "value_pe": { "points": 20, "label": "估值合理" },
+    "momentum": { "points": 15, "label": "动量" }
+  },
+  "risk_penalties": {
+    "high_pe": { "points": -15, "label": "PE偏高", "threshold": 40 },
+    "very_high_pe": { "points": -20, "label": "PE过高", "threshold": 80 },
+    "high_debt": { "points": -15, "label": "负债偏高", "threshold": 65 },
+    "very_high_debt": { "points": -20, "label": "负债过高", "threshold": 80 },
+    "low_liquidity": { "points": -10, "label": "流动性偏弱" },
+    "overheated": { "points": -12, "label": "短期过热" }
+  },
+  "advice_rules": [
+    { "min_score": 80, "text": "可关注回调买入" },
+    { "min_score": 65, "text": "观察量能确认" },
+    { "min_score": 50, "text": "轻仓试探" },
+    { "min_score": 0, "text": "暂不介入" }
+  ],
+  "templates": {
+    "low_price_breakout": {
+      "label": "低价突破放量",
+      "price_min": 5,
+      "price_max": 15,
+      "breakout": true,
+      "volume_surge": true,
+      "min_turnover_pct": 1.0,
+      "exclude_sectors": []
+    },
+    "value_quality": {
+      "label": "低估值质量股",
+      "pe_max": 25,
+      "pb_max": 3,
+      "debt_ratio_max": 55,
+      "min_turnover_pct": 0.5,
+      "exclude_sectors": ["房地产", "钢铁"]
+    },
+    "momentum_active": {
+      "label": "活跃动量",
+      "pct_chg_min": 2,
+      "min_turnover_pct": 2,
+      "min_amount": 80000000,
+      "exclude_sectors": []
+    },
+    "utility_defensive": {
+      "label": "公用事业防御",
+      "price_min": 3,
+      "price_max": 20,
+      "pe_max": 30,
+      "include_sectors": ["公用事业", "电力", "能源"],
+      "exclude_sectors": []
+    }
+  },
+  "natural_language_hints": {
+    "price_patterns": ["(\\d+(?:\\.\\d+)?)\\s*[-~到至]\\s*(\\d+(?:\\.\\d+)?)\\s*元", "低价", "高价"],
+    "sector_exclude_keywords": {
+      "房地产": ["房地产", "地产", "房企"],
+      "银行": ["银行", "不要银行"],
+      "钢铁": ["钢铁", "不要钢铁"],
+      "科技": ["科技", "不要科技", "半导体"]
+    }
+  }
+}

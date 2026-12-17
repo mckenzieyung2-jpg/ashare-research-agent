@@ -1,0 +1,68 @@
+{
+  "name": "ashare-trading-agent",
+  "description": "A-share research and paper-trading skill (no real orders). See openclaw.skill.json for full tool schemas and agent_runtime_hints.",
+  "version": "0.54.0",
+  "entrypoint": "SKILL.md",
+  "tools": [
+    "data",
+    "quote",
+    "data_health",
+    "worldlens_context",
+    "signal",
+    "mtf_signal",
+    "pair_signal",
+    "sentiment",
+    "scan",
+    "scan_top",
+    "best_candidates",
+    "best_candidates_chat",
+    "paper_buy",
+    "paper_sell",
+    "sync_positions",
+    "reconcile_positions",
+    "record_human_trade",
+    "human_ledger",
+    "position_advice",
+    "journal",
+    "review",
+    "agent_summary",
+    "backtest",
+    "parameter_optimize",
+    "pit_universe",
+    "pair_backtest",
+    "pair_universe",
+    "compare",
+    "compare_basket",
+    "alpha_research",
+    "ml_alpha",
+    "ml_alpha_portfolio",
+    "long_growth_portfolio",
+    "signal_review",
+    "correlation_matrix",
+    "daily_post_market",
+    "full_pipeline_check",
+    "research_pipeline_register",
+    "research_pipeline_list",
+    "research_pipeline_run",
+    "research_pipeline_promote",
+    "research_pipeline_experiments",
+    "research_pipeline_snapshot",
+    "research_pipeline_review",
+    "research_pipeline_incubate",
+    "research_pipeline_incubation_review",
+    "research_pipeline_decay_review",
+    "research_pipeline_retire"
+  ],
+  "metadata": {
+    "openclaw": {
+      "emoji": "📈",
+      "requires": {
+        "bins": [
+          "node",
+          "python3",
+          "curl"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "regime_prob_series_golden.v1",
+  "generator": "deterministic_sine_cosine_300_bars",
+  "min_bars": 60,
+  "points": [
+    {
+      "index": 80,
+      "date": "2020-03-21",
+      "bull_prob": 0.3250294006456783,
+      "sideways_prob": 0.6691965896951253,
+      "high_vol_prob": 0.005774009659196383
+    },
+    {
+      "index": 90,
+      "date": "2020-03-31",
+      "bull_prob": 0.2619724544072314,
+      "sideways_prob": 0.7345836296330569,
+      "high_vol_prob": 0.0034439159597117316
+    },
+    {
+      "index": 120,
+      "date": "2020-04-30",
+      "bull_prob": 0.42375826768010216,
+      "sideways_prob": 0.5455801290563436,
+      "high_vol_prob": 0.030661603263554306
+    },
+    {
+      "index": 160,
+      "date": "2020-06-09",
+      "bull_prob": 0.49040449163756344,
+      "sideways_prob": 0.45906149382095496,
+      "high_vol_prob": 0.05053401454148165
+    },
+    {
+      "index": 200,
+      "date": "2020-07-19",
+      "bull_prob": 0.25032863601892297,
+      "sideways_prob": 0.7278327772992158,
+      "high_vol_prob": 0.021838586681861245
+    },
+    {
+      "index": 240,
+      "date": "2020-08-28",
+      "bull_prob": 0.755684677113043,
+      "sideways_prob": 0.24129191121000754,
+      "high_vol_prob": 0.003023411676949485
+    },
+    {
+      "index": 280,
+      "date": "2020-10-07",
+      "bull_prob": 0.5862673882192861,
+      "sideways_prob": 0.3863860083059547,
+      "high_vol_prob": 0.027346603474759295
+    },
+    {
+      "index": 294,
+      "date": "2020-10-21",
+      "bull_prob": 0.4476610772454491,
+      "sideways_prob": 0.5472742386586762,
+      "high_vol_prob": 0.005064684095874706
+    }
+  ]
+}

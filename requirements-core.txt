@@ -1,0 +1,6 @@
+# Runtime data-provider dependencies. Bounds prevent unreviewed major upgrades.
+akshare>=1.17,<2
+baostock>=0.9.1,<1
+numpy>=1.24,<3
+pandas>=2,<4
+requests>=2.31,<3

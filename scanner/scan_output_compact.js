@@ -1,0 +1,1 @@
+../scan_output_compact.js

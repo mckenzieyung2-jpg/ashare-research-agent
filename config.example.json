@@ -1,0 +1,561 @@
+{
+  "simulation_only": true,
+  "worldlens_integration": {
+    "enabled": true,
+    "official_only": true,
+    "decision_weight": 0.15,
+    "mode": "shadow_then_auto",
+    "shadow_days": 10,
+    "timeout_ms": 3000,
+    "cache_ttl_seconds": 300,
+    "minimum_coverage": 0.7,
+    "runner_path": "/path/to/WorldLens.app/Contents/Helpers/WorldLensRunner"
+  },
+  "allow_margin": false,
+  "allow_leverage": false,
+  "allow_short": false,
+  "allow_intraday_high_frequency": false,
+  "base_currency": "CNY",
+  "data_mode": "real_preferred",
+  "daily_bar_cache": {
+    "enabled": true,
+    "max_bars": 1500
+  },
+  "akshare_source": "sina",
+  "akshare_bypass_system_proxy": true,
+  "akshare_bypass_extra_no_proxy": "",
+  "akshare_eastmoney_use_proxy": false,
+  "akshare_eastmoney_proxy": "http://127.0.0.1:7897",
+  "eastmoney_bulk_endpoint": "https://push2delay.eastmoney.com/api/qt/clist/get",
+  "data_source_priority": {
+    "daily": [
+      "tushare",
+      "akshare_sina",
+      "baostock"
+    ],
+    "hourly": [
+      "akshare_sina_60m"
+    ],
+    "quote": [
+      "sina"
+    ]
+  },
+  "data_source_profiles": {
+    "signal": {
+      "daily": [
+        "tushare",
+        "akshare_sina",
+        "baostock"
+      ]
+    },
+    "scan": {
+      "daily": [
+        "tushare",
+        "akshare_sina",
+        "baostock"
+      ]
+    },
+    "backtest": {
+      "daily": [
+        "tushare",
+        "akshare_sina",
+        "baostock"
+      ]
+    },
+    "alpha_research": {
+      "daily": [
+        "tushare",
+        "akshare_sina",
+        "baostock"
+      ]
+    },
+    "mtf": {
+      "daily": [
+        "tushare",
+        "akshare_sina",
+        "baostock"
+      ],
+      "hourly": [
+        "akshare_sina_60m"
+      ]
+    },
+    "quote": {
+      "quote": [
+        "sina"
+      ]
+    },
+    "data": {
+      "daily": [
+        "tushare",
+        "akshare_sina",
+        "baostock"
+      ]
+    }
+  },
+  "initial_cash": 10000,
+  "min_lot_size": 100,
+  "max_single_trade_notional": 2000,
+  "max_position_pct_per_symbol": 0.25,
+  "max_total_position_pct": 0.7,
+  "max_daily_trades": 3,
+  "min_cash_reserve_pct": 0.2,
+  "brokerage_fee_rate": 0.0003,
+  "brokerage_min_fee": 5,
+  "stamp_duty_rate_sell": 0.001,
+  "slippage_rate": 0.0005,
+  "execution_costs": {
+    "dynamic_slippage_enabled": true
+  },
+  "cli": {
+    "default_output_mode": "summary"
+  },
+  "stop_loss_pct": 0.06,
+  "take_profit_pct": 0.12,
+  "min_holding_days_for_sell": 1,
+  "scanner_quality_penalty": {
+    "active_profile": "robust",
+    "profiles": {
+      "robust": {
+        "ge_90": 1.0,
+        "ge_75": 0.92,
+        "ge_60": 0.8,
+        "lt_60": 0.6
+      },
+      "aggressive": {
+        "ge_90": 1.0,
+        "ge_75": 0.97,
+        "ge_60": 0.9,
+        "lt_60": 0.78
+      }
+    }
+  },
+  "scanner_pool_file": "stock_pool.sample.json",
+  "scanner": {
+    "mode": "default",
+    "depth": "fast",
+    "allow_tencent_bulk_fallback": false,
+    "allow_eastmoney_bulk_fallback": false,
+    "sort_by": "final_score",
+    "default_max_symbols": 20,
+    "pre_pool_size": 120,
+    "deep_scan_size": 30,
+    "pre_sort_by": "composite",
+    "min_amount": 30000000,
+    "watchlist_symbols": [
+      "000027.SZ"
+    ],
+    "watchlist_pin_reason": "watchlist_config",
+    "scan_pool_fallback": "hs300",
+    "max_symbols_per_sector": 5,
+    "max_market_cap": 500000000000,
+    "min_market_cap": 2000000000,
+    "min_turnover_pct": 0.35,
+    "min_atr_pct": 0.008,
+    "low_rank_ic_downweight_enabled": true,
+    "low_rank_ic_downweight_threshold": 0.05,
+    "require_volume_surprise": false,
+    "fetch_concurrency": 12,
+    "compute_concurrency": 8,
+    "prefetch_meta_concurrency": 8,
+    "max_fetch_concurrency": 16,
+    "max_compute_concurrency": 12,
+    "pipeline_enabled": true,
+    "neutralize_enabled": false,
+    "neutralization": {
+      "industry_enabled": true,
+      "market_cap_enabled": true,
+      "zero_centered_rescale": true,
+      "fields": [
+        "final_score",
+        "rank_score"
+      ]
+    },
+    "filter_rules": {
+      "min_listed_days": 250,
+      "exclude_st": true,
+      "exclude_delist_codes": true,
+      "exclude_tech_names": false
+    },
+    "tech_mode": {
+      "enabled": true,
+      "atr_threshold": 0.015,
+      "min_cap": 1000000000,
+      "sentiment_boost": 1.5,
+      "volatility_penalty_factor": 0.5
+    },
+    "filters": {
+      "price_min": null,
+      "price_max": null,
+      "turnover_min": null,
+      "turnover_max": null,
+      "sectors_exclude": []
+    },
+    "risk_thresholds": {
+      "min_price": 3,
+      "min_turnover": 10000000,
+      "sentiment_max_volatility": 0.05,
+      "extreme_volatility": 0.08,
+      "pass_score_min": 60,
+      "turnover_penalty": 35,
+      "volatility_penalty": 25
+    },
+    "layered_scan": {
+      "enabled": true,
+      "factor_diagnostics_top_k": 12,
+      "full_validation_top_k": 4
+    },
+    "fundamentals_cache": {
+      "ttl_hours": 6,
+      "symbol_meta_ttl_hours": 24,
+      "allow_eastmoney_meta_cache": false,
+      "allow_live_meta_backfill": false
+    },
+    "realtime_overlay": {
+      "enabled": true,
+      "quote_top_n": 30,
+      "timeout_ms": 3000,
+      "concurrency": 4,
+      "cache_ttl_seconds": 45,
+      "stale_after_seconds": 120
+    },
+    "fail_on_stale_pool_cache": true,
+    "score_contract": {
+      "schema": "scanner_score_contract.v1",
+      "weights": {
+        "trend": 0.5,
+        "tape_heat": 0.3,
+        "risk": 0.2
+      },
+      "router_writeback": false
+    }
+  },
+  "execution_constraints": {
+    "t1_enabled": true,
+    "limit_up_down_enabled": true
+  },
+  "indicators": {
+    "rsi_period": 14,
+    "bb_period": 20,
+    "bb_std": 2,
+    "atr_period": 14,
+    "adx_period": 14,
+    "macd_fast": 12,
+    "macd_slow": 26,
+    "macd_signal": 9,
+    "stoch_period": 14,
+    "stoch_smooth": 3,
+    "williams_period": 14,
+    "cci_period": 20
+  },
+  "strategies": {
+    "multi_factor": {
+      "weights": {
+        "trend": 0.35,
+        "momentum": 0.3,
+        "volatility": 0.15,
+        "volume": 0.2
+      },
+      "buy_threshold": 65,
+      "sell_threshold": 35
+    },
+    "breakout": {
+      "stop_loss_pct": 0.06,
+      "breakout_buffer_pct": 0.02
+    }
+  },
+  "signal_engine": {
+    "volatility": {
+      "rolling_window": 20,
+      "baseline_lookback": 60,
+      "ratio_threshold": 1.8,
+      "zscore_threshold": 1.5
+    }
+  },
+  "pairs_config": {
+    "lookback": 120,
+    "entry_z": 2.0,
+    "exit_z": 0.5,
+    "stop_z": 3.5,
+    "min_corr": 0.6,
+    "max_half_life": 80,
+    "stability_min_pass_rate": 0.6,
+    "regime_break_guard": true,
+    "regime_break_zscore_jump": 2.0,
+    "hedge_ratio_mode": "rolling_ols",
+    "rolling_beta_window": 60,
+    "data_quality_min_for_live_research": 70
+  },
+  "factor_diagnostics": {
+    "enabled": true,
+    "lookback_windows": 80,
+    "forward_horizon_days": 5,
+    "min_samples": 20,
+    "ic_good_threshold": 0.03,
+    "ic_strong_threshold": 0.06,
+    "winsorize_enabled": false,
+    "winsorize_lower_pct": 0.01,
+    "winsorize_upper_pct": 0.99
+  },
+  "sentiment": {
+    "source": "deepseek",
+    "news_priority": [
+      "sina",
+      "mock"
+    ],
+    "lookback_days": 5,
+    "max_headlines": 10,
+    "max_headline_age_days": 3,
+    "headline_half_life_days": 2,
+    "source_weights": {
+      "caixin": 1.15,
+      "eastmoney": 1.0,
+      "sina": 0.85,
+      "tushare": 0.9
+    },
+    "include_llm_raw": false,
+    "cache_enabled": true,
+    "cache_ttl_minutes": 30,
+    "enable_tushare_fallback": false,
+    "deepseek_on_scan": "cache_only"
+  },
+  "deepseek": {
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key": "",
+    "model": "deepseek-chat",
+    "temperature": 0.3,
+    "max_tokens": 500,
+    "timeout_ms": 15000
+  },
+  "alpha_research": {
+    "default_lookback_calendar_days": 400,
+    "auto_extend_end_to_latest": true,
+    "infer_share_volume_from_amount": true,
+    "data_source_use_case": "alpha_research",
+    "winsorize_enabled": true,
+    "winsorize_lower_pct": 0.01,
+    "winsorize_upper_pct": 0.99,
+    "forward_horizon": 5,
+    "multiple_testing_alpha": 0.05,
+    "rolling_ic_window": 20,
+    "purged_cv_folds": 3,
+    "multimodal_alpha": {
+      "enabled": true,
+      "normalization": "rolling_zscore",
+      "rolling_zscore_lookback": 60,
+      "rolling_zscore_clip": 3,
+      "text_lookback_days": 5,
+      "from_scan": false,
+      "force_deepseek": false,
+      "text_sentiment_scale": 3.5,
+      "headline_decay_per_bar": 0.82,
+      "weights": {
+        "technical": 0.35,
+        "microstructure": 0.15,
+        "event": 0.1,
+        "text_sentiment": 0.4
+      },
+      "factor_values_mode": "technical_primary",
+      "regime_dynamic_weights": true
+    },
+    "fundamentals": {
+      "enabled": true,
+      "optional": true,
+      "retries": 3,
+      "prefer_bulk_snapshot": false,
+      "allow_eastmoney": false,
+      "provider_priority": [
+        "ths",
+        "sina_financial",
+        "cache_stale"
+      ]
+    },
+    "factor_orientation": {
+      "mode": "auto",
+      "invert_threshold": 0.03,
+      "min_rank_ic_target": 0.05,
+      "prefer_positive_ic": true,
+      "check_oos_stability": true
+    },
+    "ic_weight_adjustment": {
+      "enabled": true,
+      "weak_ic_threshold": 0.05,
+      "technical_weight_cap_when_weak": 0.18,
+      "invert_threshold": 0.03
+    },
+    "scanner": {
+      "mode": "lite",
+      "full_top_k": 3,
+      "fetch_concurrency": 12,
+      "compute_concurrency": 8,
+      "alpha_bundle_concurrency": 3,
+      "fast_scan": true,
+      "defer_cross_section_over_symbols": 20,
+      "cross_section": true,
+      "cross_section_max_symbols": 30,
+      "multimodal_alpha": {
+        "enabled": true,
+        "normalization": "rolling_zscore",
+        "rolling_zscore_lookback": 60,
+        "rolling_zscore_clip": 3,
+        "text_lookback_days": 5,
+        "from_scan": false,
+        "force_deepseek": false,
+        "text_sentiment_scale": 3.5,
+        "headline_decay_per_bar": 0.82,
+        "weights": {
+          "technical": 0.35,
+          "microstructure": 0.15,
+          "event": 0.1,
+          "text_sentiment": 0.4
+        },
+        "factor_values_mode": "technical_primary"
+      }
+    },
+    "position_advice": {
+      "enabled": false,
+      "mode": "lite",
+      "lookback_calendar_days": 400,
+      "factor_style": "scanner",
+      "cache_ttl_ms": 3600000
+    },
+    "early_stop": {
+      "enabled": true,
+      "min_data_quality_score": 55,
+      "min_bars": 80,
+      "min_liquidity_usable_ratio": 0.5,
+      "extremely_low_rank_ic": 0.005,
+      "skip_purged_cv_on_weak_robustness": true,
+      "skip_feature_correlation_on_weak_robustness": true
+    }
+  },
+  "factor_acceptance_gate": {
+    "enabled": true,
+    "min_samples": 30,
+    "min_rank_ic": 0.02,
+    "min_ic_ir": 0.15,
+    "min_purged_cv_test_ic": 0.01,
+    "reject_weak_factor_health": true,
+    "reject_on_overfit_warning": true,
+    "reject_unstable_robustness": true,
+    "max_feature_correlation": 0.75,
+    "soft_reject_weight": 0.5,
+    "near_miss_rank_ic_ratio": 0.5,
+    "decay_slope_reject": -0.002,
+    "default_horizon": 5
+  },
+  "research_quality_score": {
+    "data_quality": 25,
+    "ic_stability": 25,
+    "decay": 20,
+    "overfit": 20,
+    "sample_size": 10,
+    "min_samples_full": 60
+  },
+  "regime_gate": {
+    "trending_up_momentum_boost": 1.05,
+    "sideways_mean_reversion_boost": 1.04,
+    "high_vol_down_penalty": 0.72,
+    "default_weight": 1.0,
+    "backtest_size_multiplier": 0.65,
+    "benchmark_symbol": "000300.SH",
+    "style_benchmarks": [
+      {
+        "symbol": "000300.SH",
+        "style": "large_cap",
+        "label": "CSI 300"
+      },
+      {
+        "symbol": "000905.SH",
+        "style": "mid_cap",
+        "label": "CSI 500"
+      },
+      {
+        "symbol": "399006.SZ",
+        "style": "growth",
+        "label": "ChiNext"
+      }
+    ]
+  },
+  "index_data": {
+    "allow_stock_proxy_fallback": false
+  },
+  "portfolio_allocator": {
+    "mode": "inverse_vol",
+    "max_weight_per_asset": 0.25,
+    "min_weight_threshold": 0.02,
+    "max_sector_weight": 0.35,
+    "max_symbols": 8,
+    "correlation_penalty_threshold": 0.65,
+    "correlation_penalty_strength": 0.35,
+    "atr_risk_budget": 0.12
+  },
+  "full_pipeline_check": {
+    "symbol": "600519.SH",
+    "scan_max_symbols": 5,
+    "backtest_days": 90
+  },
+  "ml_alpha": {
+    "enabled": true,
+    "auto_invoke_from_alpha_research": false,
+    "auto_invoke_from_scan": false,
+    "forward_horizon": 5,
+    "warmup_bars": 80,
+    "train_pct": 0.6,
+    "val_pct": 0.2,
+    "embargo_rows": 5,
+    "walk_forward_enabled": true,
+    "walkforward_inner_val_pct": 0.2,
+    "historical_training_use_fundamentals": false,
+    "historical_training_use_sentiment": false,
+    "min_samples": 150,
+    "interval_z": 1.28,
+    "data_source_use_case": "alpha_research",
+    "use_optuna": false,
+    "optuna_trials": 50,
+    "minimum_quality_score": 0.5,
+    "portfolio": {
+      "allocation": "equal",
+      "max_symbols": 10,
+      "min_quality_score": 0.5,
+      "require_quality_gate": true
+    },
+    "lightgbm": {
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "n_estimators": 200,
+      "early_stopping_rounds": 30
+    },
+    "save_model": false
+  },
+  "walkforward": {
+    "enabled": true,
+    "train_days": 120,
+    "test_days": 30,
+    "step_days": 30,
+    "embargo_days": 5
+  },
+  "research_pipeline": {
+    "artifacts_dir": "artifacts",
+    "default_runner_mode": "alpha_research",
+    "promotion_gate": {
+      "min_research_quality_score": 65,
+      "min_samples": 30,
+      "min_rank_ic_ir": 0.15,
+      "reject_on_mock_data": true,
+      "reject_on_degraded_data": true,
+      "reject_unstable_robustness": true,
+      "reject_severe_overfit": true,
+      "require_regime_fit": true,
+      "allow_soft_reject_promote": false,
+      "allow_missing_robustness": false
+    }
+  },
+  "default_symbols": [
+    "600519.SH",
+    "000001.SZ",
+    "002594.SZ"
+  ],
+  "quote": {
+    "fail_on_mock_fallback": true
+  }
+}

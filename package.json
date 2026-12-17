@@ -1,0 +1,15 @@
+{
+  "name": "ashare-research-agent",
+  "version": "0.54.0",
+  "license": "MIT",
+  "description": "Research-only A-share quantitative backtesting, risk-gate, evidence-DAG, and AI agent skill runtime",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test *.test.js research/*.test.js",
+    "test:core": "node --test atomic_json_store.test.js backtest.test.js backtest_decision_trace.test.js documentation_contract.test.js limit_bands_and_bar_gate.test.js python_subprocess_env.test.js worldlens_adapter.test.js research_pipeline/tradingagents_baseline.test.js",
+    "check": "bash scripts/check-environment.sh",
+    "release-check": "bash scripts/release-check.sh"
+  }
+}

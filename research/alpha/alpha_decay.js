@@ -1,0 +1,1 @@
+../alpha_decay/index.js

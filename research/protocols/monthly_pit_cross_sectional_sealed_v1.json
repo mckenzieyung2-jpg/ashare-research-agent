@@ -1,0 +1,109 @@
+{
+  "schema": "sealed_research_protocol.v1",
+  "protocol_id": "monthly_pit_cross_sectional_2026q2_v1",
+  "banner": "BACKTEST / RESEARCH ONLY",
+  "simulation_only": true,
+  "primary_candidate": "v1_validated",
+  "shadow_candidates": [
+    "v2_lean"
+  ],
+  "candidate_roles_frozen": true,
+  "dates": {
+    "data_start": "2023-01-01",
+    "development_signal_end": "2026-04-10",
+    "sealed_signal_start": "2026-04-20",
+    "sealed_signal_end": "2026-07-17",
+    "data_end_for_forward_labels": "2026-07-24"
+  },
+  "universe": {
+    "target_size": 80,
+    "entry_rank": 80,
+    "exit_rank": 110,
+    "minimum_residence_months": 3,
+    "trailing_liquidity_days": 20,
+    "minimum_average_turnover_cny": 100000000,
+    "minimum_listed_days": 500,
+    "minimum_data_quality_score": 85,
+    "historical_name_and_st_required": true,
+    "historical_industry_required_when_available": true
+  },
+  "features": {
+    "v1_validated": [
+      "ema_spread",
+      "rsi",
+      "macd_histogram",
+      "atr_pct",
+      "volatility_20",
+      "volume_ratio",
+      "momentum_20",
+      "bull_prob",
+      "sideways_prob",
+      "high_vol_prob",
+      "multimodal_fused"
+    ],
+    "v2_lean": [
+      "ema_spread",
+      "price_to_ema20",
+      "ema20_slope_5",
+      "ema_trend_age",
+      "ema_cross_event",
+      "rsi_centered",
+      "macd_histogram_atr",
+      "atr_pct",
+      "volatility_20",
+      "volume_ratio",
+      "momentum_20",
+      "bull_prob",
+      "sideways_prob",
+      "high_vol_prob",
+      "multimodal_fused"
+    ]
+  },
+  "model": {
+    "type": "LightGBMRegressor",
+    "num_leaves": 31,
+    "learning_rate": 0.05,
+    "n_estimators": 160,
+    "early_stopping_rounds": 20,
+    "feature_fraction": 0.9,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "min_child_samples": 20,
+    "reg_alpha": 0,
+    "reg_lambda": 0,
+    "seed": 42,
+    "optuna": false
+  },
+  "fit_policy": {
+    "validation_dates": 40,
+    "purge_dates": 5,
+    "forward_horizon_dates": 5,
+    "shuffle": false
+  },
+  "execution": {
+    "signal_timing": "T close",
+    "fill_timing": "T+1 open",
+    "rebalance_every_dates": 5,
+    "top_n": 8,
+    "initial_capital_cny": 1000000,
+    "lot_size": 100,
+    "costs_enabled": true,
+    "suspension_and_limit_locks_enabled": true
+  },
+  "primary_promotion_gate": {
+    "minimum_sealed_dates": 50,
+    "minimum_mean_daily_rank_ic": 0.02,
+    "minimum_median_daily_rank_ic": 0,
+    "minimum_positive_rank_ic_ratio": 0.52,
+    "minimum_executable_periods": 8,
+    "minimum_executable_cumulative_excess": 0,
+    "minimum_executable_max_drawdown": -0.25
+  },
+  "decision_policy": {
+    "all_primary_checks_must_pass": true,
+    "v2_shadow_cannot_replace_v1_in_this_review": true,
+    "failed_primary_remains_experimental": true,
+    "result_must_not_trigger_automatic_registry_transition": true,
+    "sealed_metrics_may_be_reviewed_once": true
+  }
+}

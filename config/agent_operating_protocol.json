@@ -1,0 +1,77 @@
+{
+  "schema_version": "gabriella.agent-operating-protocol.v1",
+  "research_only": true,
+  "capability_source": ["openclaw.skill.json#tools", "wrapper_validation"],
+  "fact_sources": {
+    "real_human_fills": "human_ledger",
+    "research_position_mirror": "paper_state",
+    "agent_simulation": "ai_paper_state"
+  },
+  "intents": {
+    "quick_quote": {
+      "minimum_chain": ["quote"],
+      "conditional_next": ["data_health"],
+      "stop_when": "fresh_non_mock_quote_answers_request"
+    },
+    "single_stock_structure": {
+      "minimum_chain": ["data_health", "quote", "mtf_signal"],
+      "forbidden_default_tools": ["position_advice", "paper_buy", "paper_sell"]
+    },
+    "single_stock_alpha": {
+      "minimum_chain": ["data_health", "alpha_research"],
+      "default_output_mode": "summary",
+      "conditional_next": ["mtf_signal", "ml_alpha", "backtest"]
+    },
+    "market_scan": {
+      "minimum_chain": ["scan_top"],
+      "default_arguments": {
+        "depth": "fast",
+        "output_mode": "compact"
+      },
+      "conditional_next": ["alpha_research", "mtf_signal", "ml_alpha", "backtest"]
+    },
+    "long_growth": {
+      "minimum_chain": ["long_growth_portfolio"],
+      "conditional_next": ["alpha_research"],
+      "requires": ["explicit_symbols_or_bounded_scan_candidates"]
+    },
+    "real_position_review": {
+      "minimum_chain": ["human_ledger", "reconcile_positions", "position_advice"],
+      "forced_arguments": {
+        "reconcile_positions": {
+          "apply": false
+        }
+      },
+      "requires_before_advice": ["ledger_read", "mirror_diff_reviewed"]
+    },
+    "record_real_fill": {
+      "minimum_chain": ["record_human_trade", "human_ledger"],
+      "requires_explicit_user_request": true,
+      "required_fields": ["symbol", "action", "shares", "price", "date"]
+    },
+    "paper_simulation": {
+      "allowed_tools": ["paper_buy", "paper_sell"],
+      "requires_explicit_user_request": true,
+      "must_not_mutate": ["human_ledger"]
+    }
+  },
+  "mutation_guards": {
+    "record_human_trade": "explicit_user_request_and_complete_fill",
+    "reconcile_positions_apply_true": "show_diff_then_explicit_user_authorization",
+    "paper_buy": "explicit_simulation_request",
+    "paper_sell": "explicit_simulation_request"
+  },
+  "unavailable_tool_families": {},
+  "evidence_semantics": {
+    "unavailable": "missing_evidence",
+    "null": "missing_evidence",
+    "zero": "measured_zero_only",
+    "degraded": "qualified_evidence",
+    "failed": "tool_failure_not_market_signal"
+  },
+  "stop_policy": {
+    "stop_when_user_question_answered": true,
+    "automatic_retry_limit": 1,
+    "continue_only_if_next_tool_fills_conclusion_changing_gap": true
+  }
+}

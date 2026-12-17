@@ -1,0 +1,1 @@
+../scanner_indicators.js

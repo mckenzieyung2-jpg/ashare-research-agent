@@ -1,0 +1,2048 @@
+{
+  "schema_version": "openclaw.skill.v1",
+  "name": "ashare_trading_agent",
+  "display_name": "A-share Trading Agent",
+  "version": "0.54.0",
+  "description": "Local A-share research, factor analytics (Alpha Research v42), ML Alpha Engine (LightGBM return forecast), scanner with tech_mode/orientation/IC, backtest, and paper-trading skill for OpenClaw orchestration.",
+  "entrypoint": {
+    "type": "node",
+    "file": "openclaw_wrapper.js",
+    "usage": "node openclaw_wrapper.js <tool_name> '<json_arguments>'"
+  },
+  "runtime": {
+    "language": "node",
+    "minimum_node": "18",
+    "working_directory": "."
+  },
+  "metadata": {
+    "openclaw": {
+      "requires": {
+        "bins": [
+          "node",
+          "python3",
+          "curl"
+        ]
+      }
+    }
+  },
+  "tool_groups": {
+    "data": [
+      "data",
+      "quote",
+      "data_health",
+      "worldlens_context"
+    ],
+    "signal": [
+      "signal",
+      "mtf_signal",
+      "sentiment"
+    ],
+    "scanner": [
+      "scan",
+      "scan_top",
+      "best_candidates",
+      "best_candidates_chat"
+    ],
+    "research": [
+      "backtest",
+      "parameter_optimize",
+      "pit_universe",
+      "compare",
+      "compare_basket",
+      "alpha_research",
+      "ml_alpha",
+      "ml_alpha_portfolio",
+      "long_growth_portfolio",
+      "correlation_matrix"
+    ],
+    "pairs": [
+      "pair_signal",
+      "pair_backtest",
+      "pair_universe"
+    ],
+    "portfolio": [
+      "sync_positions",
+      "reconcile_positions",
+      "position_advice"
+    ],
+    "paper_trading": [
+      "paper_buy",
+      "paper_sell",
+      "journal",
+      "review"
+    ],
+    "human": [
+      "record_human_trade",
+      "human_ledger"
+    ],
+    "summary": [
+      "agent_summary",
+      "daily_post_market"
+    ],
+    "diagnostics": [
+      "full_pipeline_check"
+    ],
+    "research_lifecycle": [
+      "research_pipeline_register",
+      "research_pipeline_list",
+      "research_pipeline_run",
+      "research_pipeline_promote",
+      "research_pipeline_experiments",
+      "research_pipeline_snapshot",
+      "research_pipeline_review",
+      "research_pipeline_incubate",
+      "research_pipeline_incubation_review",
+      "research_pipeline_decay_review",
+      "research_pipeline_retire"
+    ]
+  },
+  "tool_usage_notes": {
+    "data": {
+      "purpose": "Load daily bars for one symbol and report effective data sources, row counts, and quality.",
+      "typical_params": {
+        "symbol": "600519.SH (optional; defaults from config when omitted)"
+      }
+    },
+    "quote": {
+      "purpose": "Near real-time quote: last, OHLC, volume, pct_change.",
+      "typical_params": {
+        "symbol": "600519.SH"
+      }
+    },
+    "data_health": {
+      "purpose": "Provider diagnostics: AkShare Tencent/Eastmoney, Baostock, mock fallback policy, field schema, volume vs amount warnings.",
+      "typical_params": {
+        "symbol": "600519.SH",
+        "use_case": "backtest | scan | mtf | signal | data | quote"
+      }
+    },
+    "signal": {
+      "purpose": "Single-symbol technical signal (EMA, MACD, volatility rules).",
+      "typical_params": {
+        "symbol": "600519.SH"
+      }
+    },
+    "mtf_signal": {
+      "purpose": "Daily trend + 60m execution-state research: ATR-normalized pullback/breakout setup, entry/exit state, chase veto, and separated direction/strength/evidence confidence.",
+      "typical_params": {
+        "symbol": "600519.SH"
+      }
+    },
+    "sentiment": {
+      "purpose": "News-based display-only sentiment score and headlines.",
+      "typical_params": {
+        "symbol": "600519.SH"
+      }
+    },
+    "scan_top": {
+      "purpose": "Lightweight four-layer scan with default compact agent output (research_queue + slim rows). Wrapper returns interpretation_guard so agents do not misreport slow scans as killed/timeouts or use mock sector data as evidence. Tape heat is activity/crowding, while chase_risk_level and realtime_overheat_penalty control chase risk.",
+      "typical_params": {
+        "limit": 5,
+        "max_symbols": 20,
+        "depth": "fast (default) | balanced | full",
+        "output_mode": "compact (default) | full",
+        "debug": "true forces full output",
+        "scan_mode": "default | momentum | value | breakout | volume_price",
+        "pre_sort_by": "composite | pct_chg | amount | turnover",
+        "pre_pool_size": "default 120 for interactive scans; use 300+ only for explicit broad scans",
+        "deep_scan_size": "default 30 for interactive scans; use 80+ only for explicit broad scans",
+        "research_queue_limit": "Max items in research_queue (default 5; output only, no extra compute)",
+        "interpretation_guard": "Read can_say_killed_or_timeout, has_mock_or_degraded_data, chase_risk_level, and realtime_overheat_penalty before summarizing"
+      }
+    },
+    "best_candidates": {
+      "purpose": "Conversation-friendly top picks with primary_reasons, primary_risks, score_breakdown, and separated tape_heat vs news_sentiment.",
+      "typical_params": {
+        "top_n": 5,
+        "max_symbols": 20,
+        "depth": "balanced"
+      }
+    },
+    "backtest": {
+      "purpose": "Walk-forward daily backtest for one symbol and one strategy.",
+      "typical_params": {
+        "symbol": "600519.SH",
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31",
+        "strategy": "ema_macd_vol | ma_cross_10_30 | momentum_20 | mean_reversion | breakout | multi_factor",
+        "output_mode": "compact (default) | summary | full"
+      }
+    },
+    "compare": {
+      "purpose": "Compare all registered strategies on one symbol over a date range. Loads bars once, builds indicator cache once (compareStrategiesFast); default compact output is winner_strategy + baseline_vs_new (no equity curves).",
+      "typical_params": {
+        "symbol": "600519.SH",
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31",
+        "output_mode": "compact (default) | summary | full"
+      }
+    },
+    "compare_basket": {
+      "purpose": "Compare strategies across a basket of symbols.",
+      "typical_params": {
+        "symbols": ["600519.SH", "000001.SZ"],
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31"
+      }
+    },
+    "ml_alpha_portfolio": {
+      "purpose": "Multi-symbol ML Alpha portfolio research: per-symbol LightGBM forecasts, cross-sectional ranking, analytic weights (equal/risk_parity/momentum). No trade actions.",
+      "typical_params": {
+        "symbols": ["600519.SH", "000001.SZ", "002594.SZ"],
+        "allocation": "equal | risk_parity | momentum",
+        "output_mode": "summary | compact | full"
+      }
+    },
+    "long_growth_portfolio": {
+      "purpose": "Long-horizon technology growth portfolio research for 6m-2y holding periods. Screens technology growth, leadership, earnings support, valuation discipline, business logic, and core/satellite/watchlist buckets.",
+      "typical_params": {
+        "source": "scan_top",
+        "symbols": ["600522.SH", "600498.SH"],
+        "limit": 8,
+        "holding_period": "6m_2y",
+        "theme": "tech_growth",
+        "output_mode": "compact | summary | full"
+      },
+      "agent_read_order": [
+        "portfolio_summary",
+        "core_candidates",
+        "satellite_candidates",
+        "watchlist",
+        "reject_list",
+        "risk_summary"
+      ],
+      "notes": "Does not replace scan_top/alpha_research/backtest. Realtime only affects entry_timing_score; long_growth_score is fundamentals/business logic oriented."
+    },
+    "ml_alpha": {
+      "purpose": "ML Alpha Engine: LightGBM regression forecast of future_return_5d (continuous return, not BUY/SELL classification). Chronological train/val/test split, walk-forward OOS, multi_factor benchmark, prediction_report, and a hard shadow quality gate.",
+      "typical_params": {
+        "symbol": "600519.SH",
+        "start_date": "optional YYYY-MM-DD",
+        "end_date": "optional YYYY-MM-DD",
+        "output_mode": "summary | compact | full (default summary)",
+        "skip_sentiment": "true to skip headline fetch (technical-only fused)"
+      },
+      "agent_read_order": [
+        "quality_gate.quality_status",
+        "quality_gate.validation_failures",
+        "quality_gate.missing_evidence",
+        "metrics.test",
+        "benchmark.simple_baselines",
+        "prediction_report.predicted_return_5d",
+        "prediction_report.prediction_interval",
+        "prediction_report.primary_drivers",
+        "prediction_report.model_confidence",
+        "benchmark.multi_factor_vs_ml",
+        "walk_forward_summary"
+      ],
+      "notes": "Read quality_gate first. rejected/insufficient_evidence means the model is unusable: retain metrics as failure evidence but do not rank or weight the forecast. Even accepted_shadow is research-only and never eligible for scanner scores, backtest decisions, paper/live execution, or trade signals. Explicit user invocation only (not scan/alpha_research hot path). Requires pip install lightgbm in skill .venv (see requirements-ml.txt)."
+    },
+    "alpha_research": {
+      "purpose": "Alpha Research v42: factor_orientation (auto invert), rolling IC, regime, purged CV OOS, multimodal snapshot, fundamentals PE/PB/ROE, volume_enrichment. Early-stop on bad data/low IC returns partial_result with early_stop, early_stop_reason, completed_stages, skipped_stages. Does not auto-invoke ml_alpha.",
+      "typical_params": {
+        "symbol": "000027.SZ",
+        "start_date": "optional YYYY-MM-DD",
+        "end_date": "optional YYYY-MM-DD (defaults to calendar today; auto_extend when past)",
+        "factor_style": "scanner | mtf | momentum20 | momentum_vol | reversal5d",
+        "output_mode": "summary | compact | full (default summary one-liner)"
+      },
+      "agent_read_order": [
+        "factor_orientation.selected",
+        "factor_orientation.rank_ic",
+        "factor_orientation.rank_ic_raw",
+        "factor_orientation.orientation_unstable",
+        "volume_enrichment.source",
+        "fundamentals_snapshot.pe",
+        "multimodal_snapshot.weights",
+        "alpha_research_bundle.factor_diagnostics.factor_health"
+      ]
+    },
+    "pair_signal": {
+      "purpose": "Pair spread z-score, hedge ratio, half-life, stability for one A/B pair.",
+      "typical_params": {
+        "symbol_a": "600519.SH",
+        "symbol_b": "000858.SZ"
+      }
+    },
+    "pair_backtest": {
+      "purpose": "Historical pair-trading backtest with spread entry/exit rules.",
+      "typical_params": {
+        "symbol_a": "600519.SH",
+        "symbol_b": "000858.SZ",
+        "start_date": "2024-01-01",
+        "end_date": "2024-12-31"
+      }
+    },
+    "pair_universe": {
+      "purpose": "Auto-discover top pair candidates from a scanned universe.",
+      "typical_params": {
+        "top_n": 10,
+        "max_symbols": 30
+      }
+    },
+    "sync_positions": {
+      "purpose": "Write user-reported holdings into local paper_state for analysis.",
+      "typical_params": {
+        "positions": [{ "symbol": "600519.SH", "shares": 100, "avg_price": 1500 }],
+        "cash": "optional number"
+      }
+    },
+    "reconcile_positions": {
+      "purpose": "Derive paper_state positions from human_ledger trades; dry-run by default, apply=true to write.",
+      "typical_params": {
+        "apply": false
+      },
+      "notes": "Prefer after record_human_trade when user reports real fills; then position_advice."
+    },
+    "position_advice": {
+      "purpose": "Per-position action suggestions, rebalance deltas, risk status from synced holdings.",
+      "typical_params": {
+        "note": "Reads paper_state after sync_positions; analyze all holdings or discuss one symbol in follow-up"
+      }
+    },
+    "paper_buy": {
+      "purpose": "Simulated buy with hard risk checks (100-share lots).",
+      "typical_params": {
+        "symbol": "600519.SH",
+        "shares": 100
+      }
+    },
+    "paper_sell": {
+      "purpose": "Simulated sell from local paper position.",
+      "typical_params": {
+        "symbol": "600519.SH",
+        "shares": 100
+      }
+    },
+    "journal": {
+      "purpose": "Read local paper trade log (trades.jsonl).",
+      "typical_params": {}
+    },
+    "review": {
+      "purpose": "Summarize paper trading activity and round-trip stats.",
+      "typical_params": {}
+    },
+    "agent_summary": {
+      "purpose": "Compact orchestration snapshot: cash, positions, signals, scanner highlights, risk reminders.",
+      "typical_params": {
+        "symbol": "optional focus symbol"
+      }
+    },
+    "full_pipeline_check": {
+      "purpose": "End-to-end smoke test: data → alpha_research → scan; asserts factor_orientation, share_volume, fundamentals.",
+      "typical_params": {
+        "symbol": "optional override (default from config.full_pipeline_check)"
+      },
+      "notes": "Dev/diagnostics only; writes full_pipeline_check_report.json. Long-running (~minutes)."
+    }
+  },
+  "workflow_hints": {
+    "single_symbol_analysis": {
+      "label": "单股分析",
+      "steps": [
+        "data_health",
+        "signal",
+        "mtf_signal",
+        "sentiment",
+        "position_advice"
+      ],
+      "notes": "Start with data_health when user doubts data quality; use mtf_signal when timing or pullback matters."
+    },
+    "candidate_screening": {
+      "label": "候选股筛选",
+      "steps": [
+        "scan_top",
+        "best_candidates",
+        "alpha_research",
+        "agent_summary"
+      ],
+      "notes": "scan_top rows include factor_orientation/oriented_signal aligned with alpha_research. Use alpha_research summary mode on shortlisted symbols; check orientation_unstable before strong conviction."
+    },
+    "strategy_research": {
+      "label": "策略研究",
+      "steps": [
+        "parameter_optimize",
+        "backtest",
+        "compare",
+        "alpha_research"
+      ],
+      "notes": "parameter_optimize selects on train-only windows with embargo and frozen OOS tests; human-review the experimental candidate before validation, then backtest the governed registry id."
+    },
+    "pairs_research": {
+      "label": "配对交易研究",
+      "steps": [
+        "pair_universe",
+        "pair_signal",
+        "pair_backtest"
+      ],
+      "notes": "Discover pairs first, validate live spread on pair_signal, then confirm with pair_backtest."
+    },
+    "portfolio_review": {
+      "label": "持仓复盘",
+      "steps": [
+        "record_human_trade",
+        "reconcile_positions",
+        "position_advice",
+        "journal",
+        "review"
+      ],
+      "notes": "record_human_trade for real fills → reconcile_positions apply → position_advice. sync_positions still valid for manual snapshot."
+    },
+    "alpha_factor_deep_dive": {
+      "label": "单股因子深研",
+      "steps": [
+        "data_health",
+        "alpha_research",
+        "sentiment"
+      ],
+      "notes": "alpha_research with output_mode=summary for one-liner; compact for JSON. Read factor_orientation before citing BUY/SELL from raw scanner momentum."
+    }
+  },
+  "agent_runtime_hints": {
+    "capability_scope": "BACKTEST / RESEARCH ONLY. Local A-share research, scanner, factor analytics, and paper trading. Does not place real orders or read broker API keys.",
+    "intent_routing": {
+      "single_stock_outlook": {
+        "triggers": ["走势", "信号", "值得关注", "能不能买", "technical", "trend"],
+        "prefer_tools": ["signal", "mtf_signal"],
+        "follow_up": ["sentiment", "data_health"]
+      },
+      "market_candidates": {
+        "triggers": ["候选股", "趋势强", "情绪好", "今天买什么", "scan", "top picks"],
+        "prefer_tools": ["scan_top", "best_candidates", "best_candidates_chat"]
+      },
+      "strategy_performance": {
+        "triggers": ["历史表现", "回测", "策略对比", "哪个策略更好"],
+        "prefer_tools": ["backtest", "compare", "compare_basket"]
+      },
+      "alpha_factor_quality": {
+        "triggers": ["因子", "IC", "RankIC", "alpha", "过拟合", "robustness", "反转", "orientation"],
+        "prefer_tools": ["alpha_research"],
+        "notes": "Pass output_mode=summary for chat. If factor_orientation.inverted or orientation_unstable, do not treat raw momentum as directional without oriented_signal."
+      },
+      "ml_return_forecast": {
+        "triggers": ["预测收益", "未来5日", "LightGBM", "ml alpha", "机器学习", "return forecast", "regression alpha"],
+        "prefer_tools": ["ml_alpha"],
+        "notes": "Regression on future_return_5d only — not a BUY/SELL label. Read prediction_report.model_confidence and benchmark.multi_factor_vs_ml before citing magnitude."
+      },
+      "long_growth_portfolio": {
+        "triggers": ["长期持有", "半年到2年", "科技成长", "行业龙头", "分仓", "核心仓", "卫星仓", "商业逻辑", "什么时候卖", "退出条件", "Kill Conditions", "Expected CAGR", "利润预测"],
+        "prefer_tools": ["long_growth_portfolio"],
+        "notes": "Use for 6m-2y technology growth portfolio research. Read long_growth_score, evidence_gaps, expected_cagr/profit_forecast_2y, and kill_conditions; do not present bucket as a buy command or expected_cagr as a guaranteed stock return."
+      },
+      "pairs_trading": {
+        "triggers": ["配对", "pair", "spread", "协整", "对冲"],
+        "prefer_tools": ["pair_signal", "pair_backtest", "pair_universe"]
+      },
+      "holdings_guidance": {
+        "triggers": ["持仓怎么办", "要不要卖", "减仓", "加仓", "rebalance"],
+        "prefer_tools": ["sync_positions", "position_advice"],
+        "notes": "Call sync_positions first if holdings are not yet in paper_state."
+      },
+      "human_trade_log": {
+        "triggers": ["我买了", "我卖了", "真实成交", "实盘记录"],
+        "prefer_tools": ["record_human_trade", "human_ledger"]
+      },
+      "system_overview": {
+        "triggers": ["系统状态", "账户摘要", "今日概览", "research summary"],
+        "prefer_tools": ["agent_summary"]
+      },
+      "data_reliability": {
+        "triggers": ["数据可靠", "数据源", "mock", "数据质量"],
+        "prefer_tools": ["data_health"],
+        "notes": "Pass use_case matching downstream tool (backtest, scan, mtf) for accurate routing diagnostics."
+      }
+    },
+    "source_routing": "Use JSON-only configuration. Read config.json:data_source_profiles for per-use-case routing templates.",
+    "use_cases": [
+      "data",
+      "signal",
+      "scan",
+      "backtest",
+      "alpha_research",
+      "ml_alpha",
+      "ml_alpha_portfolio",
+      "mtf",
+      "quote"
+    ],
+    "output_mode_guidance": {
+      "alpha_research_default": "summary",
+      "ml_alpha_default": "summary",
+      "backtest_compare_default": "compact",
+      "values": ["summary", "compact", "full"],
+      "summary": "One-line: symbol | dates | svol | IC raw/orient | PE | warnings",
+      "compact": "JSON subset: factor_orientation, multimodal_snapshot, fundamentals; backtest/compare keep metrics table without equity curves",
+      "full": "Complete alpha_research_bundle + feature_correlation; backtest/compare include equity_curve_preview and decision traces"
+    },
+    "automation_note": "Prefer passing use_case to data_health for scenario-specific diagnostics; avoid relying on markdown docs.",
+    "stat_arb_routing": {
+      "pair_signal_tool": "pair_signal",
+      "pair_backtest_tool": "pair_backtest",
+      "pair_universe_tool": "pair_universe",
+      "framework": "cointegration_mean_reversion_proxy",
+      "workflow": [
+        "Run pair_signal first to validate spread z-score, half-life and correlation filters.",
+        "If pair_signal indicates OPEN_* action, verify stability_score/regime_break_risk and then validate with pair_backtest on a recent date window.",
+        "Use outputs as research context only; never auto-place real orders."
+      ]
+    },
+    "alpha_research_layer": {
+      "tool": "alpha_research",
+      "modules": "research/{factor_lab,factor_orientation,ic_weight_adjustment,multimodal_alpha,regime_detection,alpha_decay,robustness,overfit_checks,feature_correlation,rolling_ic,alpha_research_runner,alpha_research_factors,fundamentals_provider}",
+      "data_routing": "use_case=alpha_research; daily akshare_tencent + volume merge (eastmoney→baostock→sina→amount infer); auto_extend_end_to_latest default true",
+      "multimodal": "factor_style=scanner: sentiment headlines + multimodal_snapshot; weights ic_adjusted when |rank_ic|<0.05; text_sentiment default 0.4",
+      "factor_orientation": {
+        "mode_config": "config.alpha_research.factor_orientation.mode: auto|normal|inverted",
+        "auto_picks": ["momentum", "momentum_inverted", "reversal_5d"],
+        "key_fields": ["selected", "inverted", "rank_ic", "rank_ic_raw", "oos_rank_ic", "orientation_unstable", "oriented_signal"],
+        "agent_rule": "Cite oriented IC (rank_ic) not raw when inverted; warn if orientation_unstable=true"
+      },
+      "volume_enrichment": {
+        "priority": ["eastmoney_volume_merged", "baostock_volume_merged", "sina_volume_merged", "amount_turnover_inferred"],
+        "fields": ["volume_enrichment.source", "share_volume_usable_ratio", "volume_confidence"],
+        "config": "infer_share_volume_from_amount (default true)"
+      },
+      "fundamentals": "fundamentals_snapshot via non-Eastmoney providers when available; Eastmoney-derived symbol_meta_cache entries are untrusted by default and must not be cited as valuation/industry evidence.",
+      "factor_health": "signed rank_ic on oriented factor: strong|good|inverted|inverted_strong|weak",
+      "feature_correlation": "oriented_primary + multimodal_fused; excludes raw_momentum when inverted (no r=±1 duplicate)",
+      "note": "Pass output_mode=summary for chat. Purged CV OOS validates auto-invert (orientation_unstable when OOS IC still negative)."
+    },
+    "ml_alpha_engine": {
+      "tool": "ml_alpha",
+      "modules": "research/{ml_feature_builder,ml_alpha_engine,ml_lgbm_runner.py}",
+      "target": "future_return_5d continuous regression (not classification)",
+      "features": "ema_spread, rsi, macd_histogram, atr_pct, volatility_20, volume_ratio, momentum_20, sentiment_score, multimodal_fused, bull/sideways/high_vol_prob, pe, pb",
+      "validation": "chronological train/val/test with embargo; walk-forward from config.walkforward; benchmark vs multi_factor composite_score on test set",
+      "python_deps": "requirements-ml.txt (lightgbm, scikit-learn, numpy, optuna optional)",
+      "portfolio_tool": "ml_alpha_portfolio",
+      "quality_gate": "ml_quality_gate.v1 requires positive validation/test/walk-forward evidence, minimum model quality, baseline wins, direction accuracy, and leakage checks. Failed or incomplete models cannot enter research ranking or analytic weights.",
+      "agent_rule": "Read quality_gate before forecasts. All outputs include simulation_only=true and banner BACKTEST / RESEARCH ONLY. Scanner scores, backtest decisions, and paper/live execution remain disabled even when accepted_shadow. No action BUY/SELL fields."
+    },
+    "factor_and_portfolio_routing": {
+      "factor_health_fields": [
+        "factor_diagnostics.ic",
+        "factor_diagnostics.rank_ic",
+        "factor_diagnostics.factor_health"
+      ],
+      "factor_orientation_fields": [
+        "factor_orientation.selected",
+        "factor_orientation.inverted",
+        "factor_orientation.rank_ic",
+        "factor_orientation.rank_ic_raw",
+        "factor_orientation.oos_rank_ic",
+        "factor_orientation.orientation_unstable",
+        "factor_orientation.oriented_signal"
+      ],
+      "scanner_row_fields": [
+        "tech_category",
+        "tech_mode_applied",
+        "factor_orientation",
+        "rank_ic",
+        "inverted",
+        "oriented_signal"
+      ],
+      "portfolio_fields": [
+        "portfolio_allocation",
+        "portfolio_risk",
+        "allocation_mode",
+        "concentration_warning"
+      ]
+    },
+    "daily_context": {
+      "packet_file": "daily_context_packet.json",
+      "tool": "daily_post_market",
+      "note": "Cold-start read after market close; run daily_post_market to refresh scanner/pairs/sentiment bundle. BACKTEST/RESEARCH ONLY."
+    },
+    "scanner_funnel": {
+      "config_path": "config.json:scanner",
+      "pre_sort_by_options": ["composite", "pct_chg", "amount", "turnover"],
+      "defaults": {
+        "default_max_symbols": 30,
+        "pre_sort_by": "composite",
+        "min_amount": 30000000,
+        "scan_pool_fallback": "hs300",
+        "max_symbols_per_sector": 5,
+        "watchlist_symbols": ["000027.SZ"],
+        "low_rank_ic_downweight_enabled": true,
+        "low_rank_ic_downweight_threshold": 0.05,
+        "pipeline_enabled": true,
+        "fetch_concurrency": 12,
+        "compute_concurrency": 8
+      },
+      "orientation": "Each scan row: factor_orientation + oriented_signal (same pipeline as alpha_research). Downweight rank when |rank_ic| below threshold if enabled.",
+      "tech_mode": "config.scanner.tech_mode.enabled=true by default: tech names allowed, relaxed ATR/min_cap, PS/PEG valuation, ETF/LHB sentiment boost; rows include tech_category.",
+      "note": "Pre-scan: bulk snapshot → liquidity/cap filters → composite pre_sort → sector cap → deep scan with orientation. alpha_research.scanner.fast_scan only forces fast when depth is unset or fast; balanced/full depth blocks that downgrade."
+    },
+    "market_ecology_v2": {
+      "schemas": ["market_ecology.v2", "strategy_router.v2", "strategy_route_decision.v1", "strategy_admission_router.v1", "strategy_regime_eligibility.v1"],
+      "outputs": ["scan_top", "best_candidates"],
+      "dimensions": {
+        "retail_sentiment": ["temperature", "risk_appetite", "chasing", "panic", "disagreement", "exhaustion"],
+        "speculative_capital": ["leader_strength", "relay_willingness", "theme_concentration", "theme_diffusion", "distribution_pressure", "rotation_speed", "failed_breakout_rate"]
+      },
+      "strategy_admission": {
+        "registry": "strategy_admission_registry.v1",
+        "output_path": "strategy_router.admission_regime_selection",
+        "selection_states": ["PREFERRED", "ELIGIBLE", "SUPPRESSED", "BLOCKED", "UNAVAILABLE"],
+        "minimum_dominant_probability": 0.55,
+        "fixed_strategy_control_required": true,
+        "oos_router_comparison_required": true
+      },
+      "agent_rule": "Shadow research context only. It must not be described as a buy/sell signal, does not change scanner scores, and unavailable event/history evidence must remain unavailable. Regime selection cannot change backtest strategy, parameters, scores, or orders before fixed-vs-router OOS validation.",
+      "ui_contract": "docs/MARKET_ECOLOGY_CONTRACT.md"
+    },
+    "data_provider_v42": {
+      "mock_policy": "use_cases backtest|alpha_research|scan|mtf block silent mock fallback by default",
+      "volume_merge_chain": "Tencent OHLC+amount → merge eastmoney 成交量 (3 retries+proxy) → baostock → sina → amount/close infer",
+      "volume_source_values": {
+        "eastmoney_volume_merged": "preferred real share volume",
+        "baostock_volume_merged": "fallback real volume",
+        "sina_volume_merged": "fallback real volume",
+        "amount_turnover_inferred": "low confidence proxy; set infer_share_volume_from_amount=false to disable"
+      },
+      "health_fields": [
+        "mock_fallback_blocked",
+        "volume_enrichment",
+        "share_volume_usable_ratio",
+        "liquidity_usable_ratio",
+        "amount_vs_volume_warning",
+        "fallback_attempts",
+        "selected_source_reason"
+      ],
+      "tencent_note": "Primary OHLC from Tencent; share volume from merge chain not from Tencent amount field alone"
+    },
+    "v36_scanner_value": {
+      "scan_mode": "value",
+      "value_meta_fields": [
+        "pe",
+        "pb",
+        "roe",
+        "revenue_growth",
+        "net_profit_growth",
+        "dividend_yield",
+        "operating_cashflow_quality",
+        "industry_relative",
+        "missing_fields",
+        "confidence"
+      ],
+      "value_score_components": {
+        "valuation_score": "PE/PB affordability 0-100",
+        "quality_score": "ROE, operating_cashflow_quality, dividend_yield",
+        "growth_score": "revenue_growth and net_profit_growth",
+        "industry_relative_score": "PE/PB percentile vs same-industry peers in scan universe (needs peer_count>=2)",
+        "composite_mode_score": "weighted blend before confidence haircut",
+        "confidence": "1.0 when complete; reduced ~8% per missing_fields entry; floor 0.35",
+        "missing_fields": "e.g. roe, revenue_growth, industry_relative — explain lower conviction to user"
+      },
+      "score_components": {
+        "base_final_score": "scanner composite score before mode blend",
+        "mode_score": "mode-specific score (value multifactor or momentum/breakout/etc.)",
+        "rank_score": "final ranking field; use sort_by=rank_score",
+        "mode_reason": "e.g. value_multifactor_full, momentum_blend_40_60, value_fallback_momentum"
+      },
+      "agent_guidance": "If value_fallback=true or confidence<0.6, say value fundamentals incomplete and avoid strong value-trap language."
+    },
+    "v36_position_advice": {
+      "tool": "position_advice",
+      "prerequisite": "sync_positions before first advice if paper_state empty",
+      "alpha_embed": "config.alpha_research.position_advice.enabled; default mode=lite with cache_ttl_ms",
+      "decision_components": {
+        "trend_score": "signal action mapped ~-55..45 weighted 35% signal + 65% mtf",
+        "sentiment_score": "sentiment_score clamped to [-1,1] then *40",
+        "risk_score": "negative when data_quality_score<70 (extra penalty if <60)",
+        "alpha_score": "negative on unstable IC / overfit tags from embedded alpha_research",
+        "regime_score": "negative when shouldSuppressBuy or regime=high_vol_down",
+        "final_decision_score": "0.35*trend + 0.15*sentiment + 0.2*risk + 0.15*alpha + 0.15*regime"
+      },
+      "action_thresholds": {
+        "<= -60": "REDUCE_OR_EXIT",
+        "-60 to -25": "REDUCE_RISK",
+        "-25 to 15": "HOLD_OBSERVE",
+        "15 to 45": "HOLD_WAIT_CONFIRM",
+        "> 45": "HOLD_OR_ADD_ON_PULLBACK"
+      },
+      "hard_rules": [
+        "signal or mtf SELL -> REDUCE_OR_EXIT (overrides score; hard_rule=sell_signal_priority)",
+        "data_quality_score < 70 -> downgrade bullish actions to REDUCE_RISK (hard_rule=data_quality_below_70)",
+        "high_vol_down / suppress-buy regime -> no HOLD_OR_ADD_ON_PULLBACK; prefer HOLD_WAIT_CONFIRM (hard_rule=high_vol_down_buy_suppressed)",
+        "unstable_ic_sign + dual BUY + sentiment<=0.15 -> HOLD_WAIT_CONFIRM"
+      ],
+      "position_warnings": {
+        "top_level_field": "position_warnings",
+        "per_row_field": "action_sheet_cn.warnings",
+        "codes": {
+          "limit_up_locked": "BUY order likely infeasible same day (涨停锁定)",
+          "limit_down_locked": "SELL order likely infeasible same day (跌停锁定)"
+        },
+        "presentation": "Always surface limit-up/down warnings in Chinese action sheet; do not treat order_suggestion as executable when warning present"
+      }
+    }
+  },
+  "safety": {
+    "classification": "research_and_paper_trading_only",
+    "not_financial_advice": true,
+    "simulation_only": true,
+    "places_real_orders": false,
+    "reads_broker_api_keys": false,
+    "reads_env_file": false,
+    "allows_margin": false,
+    "allows_leverage": false,
+    "allows_short_selling": false,
+    "allows_intraday_high_frequency": false,
+    "requires_human_review": true,
+    "mandatory_banners": [
+      "BACKTEST ONLY / PAPER TRADE ONLY",
+      "BACKTEST / RESEARCH ONLY",
+      "NOT FINANCIAL ADVICE"
+    ],
+    "notes": [
+      "paper_buy and paper_sell write only local paper_state.json and trades.jsonl.",
+      "scanner and sentiment outputs are display-only research signals and must not trigger orders automatically.",
+      "Research use_cases (backtest, scan, mtf, alpha_research) block silent mock fallback; check data_health mock_fallback_blocked and is_mock on resolve outputs."
+    ]
+  },
+  "tools": [
+    {
+      "name": "worldlens_context",
+      "command": "worldlens-context",
+      "purpose": "Read the same-day official WorldLens external sector prior and its shadow/activation audit for one A-share symbol.",
+      "parameters": {
+        "date": { "type": "string", "required": false, "format": "YYYY-MM-DD" },
+        "symbol": { "type": "string", "required": false, "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$" },
+        "industry": { "type": "string", "required": false },
+        "output_mode": { "type": "string", "required": false, "default": "compact", "enum": ["compact", "full"] }
+      },
+      "output": "worldlens.decision-context.v1 mapping, freshness, source snapshot, contributors, activation state and blockers. Missing official data is available=false, never a zero score.",
+      "safety": "Read-only external research context; no database access, parameter optimization, labels, orders, or execution. BACKTEST / RESEARCH ONLY."
+    },
+    {
+      "name": "data",
+      "command": "data",
+      "purpose": "Load default symbol daily bars and report effective data sources and row counts.",
+      "parameters": {},
+      "output": "JSON payload with data_mode, sources, and rows.",
+      "safety": "Read-only market data check; no paper or real trade state changes."
+    },
+    {
+      "name": "quote",
+      "command": "quote",
+      "purpose": "Fetch a near real-time quote for one A-share symbol with last price, open, high, low, previous close, and volume.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        }
+      },
+      "output": "JSON wrapper with source=real|mock and a quote object containing last, open, high, low, prev_close, volume, amount, pct_change, and time fields.",
+      "safety": "Read-only quote; no orders. Default chain tries Tencent qt.gtimg.cn first, then AkShare Eastmoney (single-symbol push2, full-market spot_em). Optional akshare_spot (Sina) only if listed in config. May fall back to mock when all providers fail."
+    },
+    {
+      "name": "data_health",
+      "command": "data-health",
+      "purpose": "Check AkShare, baostock, and mock availability for one symbol.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": false,
+          "default": "600519.SH",
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        },
+        "use_case": {
+          "type": "string",
+          "required": false,
+          "enum": [
+            "data",
+            "signal",
+            "scan",
+            "backtest",
+            "alpha_research",
+            "mtf",
+            "quote"
+          ],
+          "description": "Optional scenario profile for source-priority diagnostics."
+        }
+      },
+      "output": "JSON health report for each provider, effective source, and source_priority_used for the selected use_case.",
+      "safety": "Read-only provider diagnostics; no state changes."
+    },
+    {
+      "name": "signal",
+      "command": "signal",
+      "purpose": "Compute technical signal using EMA, MACD, and volatility rules.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        }
+      },
+      "output": "JSON technical signal with action, source, reasons, and indicators.",
+      "safety": "Read-only signal generation; does not place paper or real orders."
+    },
+    {
+      "name": "mtf_signal",
+      "command": "mtf-signal",
+      "purpose": "Build a research-only MTF execution state with daily trend, ATR-normalized pullback/breakout setup, composite rebound evidence, chase veto, and separated direction/strength/confidence.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        }
+      },
+      "output": "mtf_execution_signal.v2 JSON: market_signal(direction/strength), execution_state(entry_state/setup/exit_state/final_action), rebound_assessment, breakout_assessment, extension_risk, confidence_decomposition, factor diagnostics, and deprecated legacy BUY/HOLD/SELL compatibility action.",
+      "safety": "Read-only multi-timeframe confirmation; does not place paper or real orders."
+    },
+    {
+      "name": "pair_signal",
+      "command": "pair-signal",
+      "purpose": "Generate a market-neutral pair trading signal using cointegration/mean-reversion proxy (hedge ratio, spread z-score, half-life).",
+      "parameters": {
+        "symbol_a": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "First leg symbol (A leg)."
+        },
+        "symbol_b": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "Second leg symbol (B leg)."
+        }
+      },
+      "output": "JSON with pair action (OPEN/EXIT/HOLD), zscore, hedge_ratio_beta, half_life, stability_score, regime_break_risk, hedge_ratio_mode, confidence, and reasons.",
+      "safety": "Research-only statistical-arbitrage signal; no paper or real orders."
+    },
+    {
+      "name": "sentiment",
+      "command": "sentiment",
+      "purpose": "Return display-only sentiment from Sina news scrape (primary), optional AkShare Eastmoney fallback, and DeepSeek scoring when API key is set.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        }
+      },
+      "output": "Text summary plus JSON: sentiment_score, confidence, source (e.g. sina_deepseek), news_source, headlines with per-title scores, optional key_factors.",
+      "safety": "Display-only research signal; does not affect paper execution."
+    },
+    {
+      "name": "scan",
+      "command": "scan",
+      "purpose": "Run A-share main-board scanner and write scanner_results.json.",
+      "parameters": {
+        "max_symbols": {
+          "type": "integer",
+          "required": false,
+          "default": 20,
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Upper bound of symbols scanned from the filtered main-board pool."
+        },
+        "detail_level": {
+          "type": "string",
+          "required": false,
+          "default": "detailed",
+          "enum": [
+            "compact",
+            "detailed"
+          ],
+          "description": "compact returns fewer fields; detailed adds recommendation reasons, cautions, checks, and indicators."
+        },
+        "depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Scan depth (alias scanner_depth). balanced/full blocks alpha_research.scanner.fast_scan downgrade."
+        },
+        "scanner_depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Alias for depth."
+        },
+        "pre_pool_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 50,
+          "maximum": 800,
+          "description": "Diversified pre-scan pool size (default config.scanner.pre_pool_size)."
+        },
+        "deep_scan_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 10,
+          "maximum": 200,
+          "description": "Deep scan universe size after pre-pool (default config.scanner.deep_scan_size)."
+        },
+        "pre_sort_by": {
+          "type": "string",
+          "required": false,
+          "enum": ["composite", "pct_chg", "amount", "turnover"],
+          "description": "Pre-scan funnel rank key from bulk market snapshot (default config.scanner.pre_sort_by=composite)."
+        },
+        "min_amount": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "description": "Pre-scan liquidity floor in CNY daily amount (default config.scanner.min_amount)."
+        },
+        "max_symbols_per_sector": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max symbols per industry in pre-scan funnel (default config.scanner.max_symbols_per_sector)."
+        },
+        "exclude_tech_names": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, filter main-board names containing tech keywords (default config.scanner.filter_rules.exclude_tech_names=false with tech_mode)."
+        },
+        "tech_mode": {
+          "type": "boolean",
+          "required": false,
+          "description": "Override config.scanner.tech_mode.enabled for this scan (default true)."
+        },
+        "require_volume_surprise": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, candidates must pass volume_ratio > 1.5 (default config.scanner.require_volume_surprise)."
+        }
+      },
+      "output": "Scanner text summary plus JSON results with factor_orientation, rank_ic, inverted, oriented_signal per row; optional low-IC downweight. Writes scanner_results.json.",
+      "safety": "Research-only scan; no paper or real orders."
+    },
+    {
+      "name": "scan_top",
+      "command": "scan-top",
+      "purpose": "Run lightweight scanner and print top-ranked research rows only. Output includes interpretation_guard for timeout/killed/mock handling.",
+      "parameters": {
+        "limit": {
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Number of top scanner rows to return."
+        },
+        "max_symbols": {
+          "type": "integer",
+          "required": false,
+          "default": "max(limit, 20)",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Upper bound of symbols scanned before ranking."
+        },
+        "detail_level": {
+          "type": "string",
+          "required": false,
+          "default": "detailed",
+          "enum": [
+            "compact",
+            "detailed"
+          ],
+          "description": "compact returns fewer fields; detailed adds recommendation reasons, cautions, checks, and indicators."
+        },
+        "scan_mode": {
+          "type": "string",
+          "required": false,
+          "default": "default",
+          "enum": ["default", "momentum", "value", "breakout", "volume_price"],
+          "description": "Scanner scoring mode (value uses light PE/PB via AkShare)."
+        },
+        "depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Scan depth (alias scanner_depth). Default config is fast for interactive scans; balanced/full are heavier and should be explicit."
+        },
+        "scanner_depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Alias for depth."
+        },
+        "pre_pool_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 50,
+          "maximum": 800,
+          "description": "Diversified pre-scan pool size (default 120). Use larger values only for explicit broad scans."
+        },
+        "deep_scan_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 10,
+          "maximum": 200,
+          "description": "Deep scan universe size after pre-pool (default 30). Use larger values only for explicit broad scans."
+        },
+        "research_queue_limit": {
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max research_queue items in output (no extra compute; default 5)."
+        },
+        "sort_by": {
+          "type": "string",
+          "required": false,
+          "default": "final_score",
+          "enum": ["final_score", "rank_score", "recent_return_5d", "volume_ratio", "volatility", "mode_score"],
+          "description": "Rank field for scanner output."
+        },
+        "pre_sort_by": {
+          "type": "string",
+          "required": false,
+          "enum": ["composite", "pct_chg", "amount", "turnover"],
+          "description": "Pre-scan funnel rank key from bulk market snapshot."
+        },
+        "min_amount": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "description": "Pre-scan liquidity floor in CNY daily amount."
+        },
+        "max_symbols_per_sector": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max symbols per industry in pre-scan funnel."
+        },
+        "exclude_tech_names": {
+          "type": "boolean",
+          "required": false,
+          "description": "When false, allow main-board tech-name symbols into the pool."
+        },
+        "tech_mode": {
+          "type": "boolean",
+          "required": false,
+          "description": "Override config.scanner.tech_mode.enabled for this scan."
+        },
+        "require_volume_surprise": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, candidates must pass volume_ratio > 1.5."
+        }
+      },
+      "output": "Scanner text summary plus JSON top-ranked rows.",
+      "safety": "Research-only scan; no paper or real orders."
+    },
+    {
+      "name": "best_candidates",
+      "command": "best-candidates",
+      "purpose": "Return conversation-friendly top picks with concise reasons and cautions.",
+      "parameters": {
+        "top_n": {
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Number of recommended picks to return."
+        },
+        "max_symbols": {
+          "type": "integer",
+          "required": false,
+          "default": "max(top_n, 20)",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Upper bound of symbols scanned before recommendation ranking."
+        },
+        "price_max": {
+          "type": "number",
+          "required": false,
+          "minimum": 0.01,
+          "description": "Optional: only symbols with last close <= this price are ranked (e.g. low-priced stock screens)."
+        },
+        "depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Scan depth (alias scanner_depth). balanced/full blocks alpha_research.scanner.fast_scan downgrade."
+        },
+        "scanner_depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Alias for depth."
+        },
+        "pre_pool_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 50,
+          "maximum": 800,
+          "description": "Diversified pre-scan pool size (default config.scanner.pre_pool_size)."
+        },
+        "deep_scan_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 10,
+          "maximum": 200,
+          "description": "Deep scan universe size after pre-pool (default config.scanner.deep_scan_size)."
+        },
+        "pre_sort_by": {
+          "type": "string",
+          "required": false,
+          "enum": ["composite", "pct_chg", "amount", "turnover"],
+          "description": "Pre-scan funnel rank key from bulk market snapshot."
+        },
+        "min_amount": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "description": "Pre-scan liquidity floor in CNY daily amount."
+        },
+        "max_symbols_per_sector": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max symbols per industry in pre-scan funnel."
+        },
+        "exclude_tech_names": {
+          "type": "boolean",
+          "required": false,
+          "description": "When false, allow main-board tech-name symbols into the pool."
+        },
+        "tech_mode": {
+          "type": "boolean",
+          "required": false,
+          "description": "Override config.scanner.tech_mode.enabled for this scan."
+        },
+        "require_volume_surprise": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, candidates must pass volume_ratio > 1.5."
+        }
+      },
+      "output": "Text summary plus JSON with recommendations ranked by final score and enriched reasons/cautions, including factor_health, factor_orientation, oriented_signal, and rank_ic when available.",
+      "safety": "Research-only recommendation summary; no paper or real orders."
+    },
+    {
+      "name": "best_candidates_chat",
+      "command": "best-candidates-chat",
+      "purpose": "Return natural-language, chat-friendly recommendations for direct agent-user conversations.",
+      "parameters": {
+        "top_n": {
+          "type": "integer",
+          "required": false,
+          "default": 3,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Number of recommendations in the conversational reply."
+        },
+        "max_symbols": {
+          "type": "integer",
+          "required": false,
+          "default": "max(top_n, 20)",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Upper bound of symbols scanned before recommendation ranking."
+        },
+        "price_max": {
+          "type": "number",
+          "required": false,
+          "minimum": 0.01,
+          "description": "Optional: only symbols with last close <= this price are ranked (e.g. low-priced stock screens)."
+        },
+        "depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Scan depth (alias scanner_depth). balanced/full blocks alpha_research.scanner.fast_scan downgrade."
+        },
+        "scanner_depth": {
+          "type": "string",
+          "required": false,
+          "enum": ["fast", "balanced", "full"],
+          "description": "Alias for depth."
+        },
+        "pre_pool_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 50,
+          "maximum": 800,
+          "description": "Diversified pre-scan pool size (default config.scanner.pre_pool_size)."
+        },
+        "deep_scan_size": {
+          "type": "integer",
+          "required": false,
+          "minimum": 10,
+          "maximum": 200,
+          "description": "Deep scan universe size after pre-pool (default config.scanner.deep_scan_size)."
+        },
+        "pre_sort_by": {
+          "type": "string",
+          "required": false,
+          "enum": ["composite", "pct_chg", "amount", "turnover"],
+          "description": "Pre-scan funnel rank key from bulk market snapshot."
+        },
+        "min_amount": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "description": "Pre-scan liquidity floor in CNY daily amount."
+        },
+        "max_symbols_per_sector": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max symbols per industry in pre-scan funnel."
+        },
+        "exclude_tech_names": {
+          "type": "boolean",
+          "required": false,
+          "description": "When false, allow main-board tech-name symbols into the pool."
+        },
+        "tech_mode": {
+          "type": "boolean",
+          "required": false,
+          "description": "Override config.scanner.tech_mode.enabled for this scan."
+        },
+        "require_volume_surprise": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, candidates must pass volume_ratio > 1.5."
+        }
+      },
+      "output": "Chat-oriented text answer plus JSON payload with recommendations and scan metadata.",
+      "safety": "Research-only conversational summary; no paper or real orders."
+    },
+    {
+      "name": "paper_buy",
+      "command": "paper-buy",
+      "purpose": "Simulate a buy in the local paper account after hard risk checks.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^[0-9]{6}\\.(SH|SZ)$",
+          "description": "A-share market symbol (exchange suffix required for paper trades)."
+        },
+        "shares": {
+          "type": "integer",
+          "required": true,
+          "minimum": 100,
+          "multiple_of": 100,
+          "description": "Share quantity; A-share buys must be in 100-share lots."
+        }
+      },
+      "output": "Paper execution result with risk_check and updated local simulation state.",
+      "safety": "Paper trade only; no broker connection, no real order, no margin, no leverage, no short selling."
+    },
+    {
+      "name": "paper_sell",
+      "command": "paper-sell",
+      "purpose": "Simulate a sell in the local paper account after hard risk checks.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^[0-9]{6}\\.(SH|SZ)$",
+          "description": "A-share market symbol (exchange suffix required for paper trades)."
+        },
+        "shares": {
+          "type": "integer",
+          "required": true,
+          "minimum": 1,
+          "description": "Share quantity to sell from local paper position."
+        }
+      },
+      "output": "Paper execution result with risk_check and updated local simulation state.",
+      "safety": "Paper trade only; no broker connection, no real order, and same-day sell guard remains enforced."
+    },
+    {
+      "name": "sync_positions",
+      "command": "sync-positions",
+      "purpose": "Sync current holdings into local simulated portfolio state so the agent can analyze your actual positions.",
+      "parameters": {
+        "positions": {
+          "type": "array",
+          "required": true,
+          "min_items": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": { "type": "string", "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$" },
+              "shares": { "type": "integer", "minimum": 1 },
+              "avg_price": { "type": "number", "minimum": 0.0001 },
+              "last_buy_date": { "type": "string", "format": "YYYY-MM-DD", "required": false }
+            }
+          },
+          "description": "Current holding snapshots to write into paper_state."
+        },
+        "cash": {
+          "type": "number",
+          "required": false,
+          "description": "Optional cash balance for simulated account."
+        }
+      },
+      "output": "JSON confirmation with synced symbols and resulting simulated account state.",
+      "safety": "Local simulation-state write only; no broker API and no real order."
+    },
+    {
+      "name": "reconcile_positions",
+      "command": "reconcile-positions",
+      "purpose": "Reconcile paper_state positions from human_ledger trade history (dry-run or apply).",
+      "parameters": {
+        "apply": {
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "When true, write reconciled positions to paper_state.json."
+        }
+      },
+      "output": "JSON with derived positions, diff vs current paper_state, and apply status.",
+      "safety": "Local paper_state write only when apply=true; no broker connection."
+    },
+    {
+      "name": "record_human_trade",
+      "command": "record-human-trade",
+      "purpose": "Append one structured human subjective trade to human_ledger.json (causal event log for real fills the user reports).",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^[0-9]{6}\\.(SH|SZ)$",
+          "description": "A-share symbol with exchange suffix."
+        },
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["BUY", "SELL"],
+          "description": "Human-reported fill direction."
+        },
+        "shares": {
+          "type": "integer",
+          "required": true,
+          "minimum": 1,
+          "description": "Share quantity (100-share lot multiples enforced by default)."
+        },
+        "price": {
+          "type": "number",
+          "required": true,
+          "minimum": 0.0001,
+          "description": "Fill price in CNY."
+        },
+        "date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Trade date; defaults to today."
+        },
+        "timestamp": {
+          "type": "integer",
+          "required": false,
+          "description": "Optional epoch ms; derived from date if omitted."
+        },
+        "note": {
+          "type": "string",
+          "required": false,
+          "description": "Optional subjective rationale (max 500 chars)."
+        },
+        "scanner_snapshot": {
+          "type": "object",
+          "required": false,
+          "description": "Optional scanner-stage snapshot captured at the human fill. Stored as a sanitized audit subset; warnings never block the trade."
+        }
+      },
+      "output": "JSON with ok, recorded trade row, meta.last_updated, and ledger trade_count.",
+      "safety": "Local structured ledger only; does not place orders or mutate paper_state automatically."
+    },
+    {
+      "name": "human_ledger",
+      "command": "human-ledger",
+      "purpose": "Read human_ledger.json with optional symbol/date filters.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": false,
+          "pattern": "^[0-9]{6}\\.(SH|SZ)$",
+          "description": "Filter to one symbol."
+        },
+        "date_from": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive start date filter."
+        },
+        "date_to": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive end date filter."
+        },
+        "limit": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "description": "Return last N matching trades."
+        }
+      },
+      "output": "JSON with meta, total_in_ledger, and filtered trades array.",
+      "safety": "Read-only local ledger access; no broker connection."
+    },
+    {
+      "name": "position_advice",
+      "command": "position-advice",
+      "purpose": "Analyze current simulated holdings and return action suggestions, risk status, and rebalance deltas.",
+      "parameters": {},
+      "output": "JSON with per-position suggested_action plus action_sheet_cn (可执行中文动作单：动作、建议手数、触发条件、复核窗口), PnL, signal alignment, quality, and target_weight/rebalance_delta.",
+      "safety": "Research-only diagnostics; no paper or real orders are placed."
+    },
+    {
+      "name": "journal",
+      "command": "journal",
+      "purpose": "Read local paper trade journal.",
+      "parameters": {},
+      "output": "JSON array of local trades from trades.jsonl.",
+      "safety": "Read-only local journal access."
+    },
+    {
+      "name": "review",
+      "command": "review",
+      "purpose": "Summarize local paper trading activity and placeholder round-trip stats.",
+      "parameters": {},
+      "output": "Text summary plus JSON strategy review.",
+      "safety": "Read-only local review; PnL outputs are simulation placeholders."
+    },
+    {
+      "name": "agent_summary",
+      "command": "agent-summary",
+      "purpose": "Build a compact agent-facing summary of cash, positions, signals, sentiment, scanner highlights, and risk reminders.",
+      "parameters": {},
+      "output": "Text summary plus JSON payload for orchestration context, including portfolio_allocation and concentration warnings.",
+      "safety": "Read-only summary; does not trigger paper or real orders."
+    },
+    {
+      "name": "backtest",
+      "command": "backtest",
+      "purpose": "Run a walk-forward daily backtest for one symbol and one strategy.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        },
+        "start_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive backtest start date."
+        },
+        "end_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive backtest end date."
+        },
+        "strategy": {
+          "type": "string",
+          "required": false,
+          "default": "ema_macd_vol",
+          "enum": [
+            "ema_macd_vol",
+            "ma_cross_10_30",
+            "momentum_20",
+            "mean_reversion",
+            "breakout",
+            "multi_factor"
+          ],
+          "description": "Strategy registry name."
+        },
+        "parameter_set_id": {
+          "type": "string",
+          "required": false,
+          "description": "Explicit governed Parameter Registry id. Defaults to the latest validated scope match."
+        },
+        "allow_experimental": {
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Required to execute an experimental registry entry. Retired sets are always rejected."
+        },
+        "parameters": {
+          "type": "object",
+          "required": false,
+          "description": "Explicit experimental runtime override. Returned in parameter provenance and never silently promoted."
+        },
+        "price_semantics": {
+          "type": "string",
+          "required": false,
+          "default": "adjusted",
+          "enum": ["raw", "adjusted", "total_return"],
+          "description": "Research defaults to forward-adjusted. total_return is rejected until PIT cash-dividend/corporate-action data exists."
+        },
+        "strategy_route_decision": {
+          "type": "object",
+          "required": false,
+          "description": "Optional strategy_route_decision.v1 shadow provenance. It is recorded in decision_trace.v2 and cannot alter strategy selection or authorize execution."
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "default": "compact",
+          "enum": ["summary", "compact", "full"],
+          "description": "compact (default) keeps scalar metrics and drops equity/decision traces so OpenClaw exec does not truncate the summary. full restores curves."
+        }
+      },
+      "output": "Compact backtest metrics by default, parameter_set provenance, decision_trace.v2 shadow routing provenance when supplied, compatibility walk_forward segmentation, and equity_curve.json path.",
+      "safety": "Backtest only; no local paper state changes and no real orders."
+    },
+    {
+      "name": "parameter_optimize",
+      "command": "parameter-optimize",
+      "purpose": "Search governed strategy parameters using train-only selection, embargo, and genuine rolling out-of-sample walk-forward validation.",
+      "parameters": {
+        "symbol": { "type": "string", "required": true, "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$" },
+        "start_date": { "type": "string", "required": true, "format": "YYYY-MM-DD" },
+        "end_date": { "type": "string", "required": true, "format": "YYYY-MM-DD" },
+        "strategy": { "type": "string", "required": false, "default": "multi_factor", "enum": ["multi_factor"] },
+        "train_days": { "type": "integer", "required": false, "minimum": 60, "default": 120 },
+        "test_days": { "type": "integer", "required": false, "minimum": 10, "default": 30 },
+        "step_days": { "type": "integer", "required": false, "minimum": 10, "default": 30 },
+        "embargo_days": { "type": "integer", "required": false, "minimum": 1, "default": 5 },
+        "purge_days": { "type": "integer", "required": false, "minimum": 1, "default": 5, "description": "Purged gap, automatically raised to the maximum label forward horizon." },
+        "outer_holdout_days": { "type": "integer", "required": false, "minimum": 10, "default": 60, "description": "Sealed final holdout excluded from all candidate selection." },
+        "max_label_forward_horizon": { "type": "integer", "required": false, "minimum": 1, "default": 5 },
+        "minimum_oos_trades": { "type": "integer", "required": false, "minimum": 1, "default": 20 },
+        "minimum_trades_per_fold": { "type": "integer", "required": false, "minimum": 1, "default": 3 },
+        "minimum_active_fold_ratio": { "type": "number", "required": false, "minimum": 0.01, "maximum": 1, "default": 0.7 },
+        "search_space": { "type": "object", "required": false, "description": "Bounded experimental search grid; may include strategy weights." },
+        "persist_candidate": { "type": "boolean", "required": false, "default": true, "description": "Persist the selected set as experimental only; never auto-promotes." },
+        "price_semantics": { "type": "string", "required": false, "default": "adjusted", "enum": ["raw", "adjusted", "total_return"], "description": "Price series contract; total_return requires PIT corporate actions and otherwise fails explicitly." }
+      },
+      "output": "Experimental candidate parameter set with hash, inner purged walk-forward selection, a sealed outer holdout touched once, per-fold trade coverage, promotion gate, and provenance.",
+      "safety": "Research only. Optimization never auto-promotes, changes live trading, or writes broker state."
+    },
+    {
+      "name": "pit_universe",
+      "command": "pit-universe",
+      "purpose": "Resolve and cache the actual A-share membership/trade-status snapshot as of a historical date using Baostock query_all_stock, avoiding current-constituent backfill.",
+      "parameters": {
+        "as_of": { "type": "string", "required": true, "format": "YYYY-MM-DD" },
+        "refresh": { "type": "boolean", "required": false, "default": false }
+      },
+      "output": "PIT universe v1 snapshot with requested/effective as-of session, source, member count, symbols, names, and historical trade status.",
+      "safety": "Read-only historical reference data; writes only an atomic runtime cache and never changes holdings or orders."
+    },
+    {
+      "name": "pair_backtest",
+      "command": "pair-backtest",
+      "purpose": "Run a pair-trading backtest using spread z-score entry/exit and market-neutral hedge-ratio PnL approximation.",
+      "parameters": {
+        "symbol_a": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "First leg symbol (A leg)."
+        },
+        "symbol_b": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "Second leg symbol (B leg)."
+        },
+        "start_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive backtest start date."
+        },
+        "end_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive backtest end date."
+        }
+      },
+      "output": "JSON with pair backtest metrics, trade events, and equity/zscore curve preview under stability-aware pair parameters.",
+      "safety": "Backtest comparison only; no local paper state changes and no real orders."
+    },
+    {
+      "name": "pair_universe",
+      "command": "pair-universe",
+      "purpose": "Auto-discover pair opportunities: scan symbol universe, test pair mean-reversion suitability, and output top-ranked candidate pairs.",
+      "parameters": {
+        "top_n": {
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Number of top pairs to return."
+        },
+        "max_symbols": {
+          "type": "integer",
+          "required": false,
+          "default": "max(top_n, 20)",
+          "minimum": 4,
+          "maximum": 200,
+          "description": "Universe size for pair generation (larger value evaluates more combinations)."
+        },
+        "pre_sort_by": {
+          "type": "string",
+          "required": false,
+          "enum": ["composite", "pct_chg", "amount", "turnover"],
+          "description": "Pre-scan funnel rank key from bulk market snapshot."
+        },
+        "min_amount": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "description": "Pre-scan liquidity floor in CNY daily amount."
+        },
+        "max_symbols_per_sector": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max symbols per industry in pre-scan funnel."
+        },
+        "exclude_tech_names": {
+          "type": "boolean",
+          "required": false,
+          "description": "When false, allow main-board tech-name symbols into the pool."
+        },
+        "tech_mode": {
+          "type": "boolean",
+          "required": false,
+          "description": "Override config.scanner.tech_mode.enabled for this scan."
+        },
+        "require_volume_surprise": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, candidates must pass volume_ratio > 1.5."
+        }
+      },
+      "output": "JSON with top_pairs, rank_score, pair actions, spread/zscore/half-life metrics, and skipped symbol/pair diagnostics.",
+      "safety": "Research-only universe scan; no paper or real orders."
+    },
+    {
+      "name": "compare",
+      "command": "compare",
+      "purpose": "Compare all registered strategies on one symbol over one date range.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        },
+        "start_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD"
+        },
+        "end_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD"
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "default": "compact",
+          "enum": ["summary", "compact", "full"],
+          "description": "compact (default) returns winner_strategy + baseline_vs_new without per-strategy equity curves. Use full only when debugging fills."
+        }
+      },
+      "output": "Compact JSON with winner_strategy and baseline_vs_new metrics. full includes per-strategy equity_curve_preview.",
+      "safety": "Backtest comparison only; no local paper state changes and no real orders."
+    },
+    {
+      "name": "compare_basket",
+      "command": "compare-basket",
+      "purpose": "Compare all registered strategies across a basket of symbols over one date range.",
+      "parameters": {
+        "symbols": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$"
+          },
+          "required": true,
+          "min_items": 1,
+          "description": "A-share symbol list."
+        },
+        "start_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD"
+        },
+        "end_date": {
+          "type": "string",
+          "required": true,
+          "format": "YYYY-MM-DD"
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "default": "compact",
+          "enum": ["summary", "compact", "full"]
+        }
+      },
+      "output": "JSON basket-level strategy comparison metrics.",
+      "safety": "Backtest comparison only; no local paper state changes and no real orders."
+    },
+    {
+      "name": "alpha_research",
+      "command": "alpha-research",
+      "purpose": "Run Alpha Research Layer on one symbol: factor diagnostics, regime, IC decay (with multiple-testing flags), robustness, embargo train/test IC gap, purged CV, rolling IC IR, turnover proxy, walk-forward narrative, and multi-factor correlation matrix.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        },
+        "start_date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive window start (optional). If omitted with end_date, start = end - config alpha_research.default_lookback_calendar_days. If both omitted, lookback window ending on calendar today."
+        },
+        "end_date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive window end (optional; defaults to host calendar today). If set in the past and alpha_research.auto_extend_end_to_latest is true, end is bumped to today so bars include the latest available sessions."
+        },
+        "factor_style": {
+          "type": "string",
+          "required": false,
+          "enum": ["scanner", "mtf", "momentum20", "momentum_vol", "reversal5d"],
+          "description": "Primary factor series; default scanner (multimodal when enabled)."
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "enum": ["summary", "compact", "full"],
+          "default": "summary",
+          "description": "summary=one-line for chat; compact=JSON subset; full=complete bundle."
+        },
+        "price_semantics": {
+          "type": "string",
+          "required": false,
+          "default": "adjusted",
+          "enum": ["raw", "adjusted", "total_return"]
+        }
+      },
+      "output": "summary: one-line (svol, IC/orient/PE, warnings). compact/full JSON: date_range, factor_orientation, volume_enrichment, share_volume_usable_ratio, fundamentals_snapshot, alpha_research_bundle, feature_correlation (oriented_primary/multimodal_fused).",
+      "safety": "Read-only research analytics on historical bars; no paper or real orders."
+    },
+    {
+      "name": "ml_alpha",
+      "command": "ml-alpha",
+      "purpose": "LightGBM regression forecast of 5-day forward return (future_return_5d). Chronological split, RMSE/MAE/R², feature importance, walk-forward OOS, multi_factor benchmark, prediction_report.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": true,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "A-share market symbol."
+        },
+        "start_date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive window start (optional; defaults via alpha_research lookback)."
+        },
+        "end_date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Inclusive window end (optional; auto_extend when configured)."
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "enum": ["summary", "compact", "full"],
+          "default": "summary",
+          "description": "summary=one-line forecast; compact=JSON subset; full=complete report."
+        },
+        "skip_sentiment": {
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Skip headline sentiment fetch; technical-only multimodal fused."
+        },
+        "price_semantics": {
+          "type": "string",
+          "required": false,
+          "default": "adjusted",
+          "enum": ["raw", "adjusted", "total_return"]
+        }
+      },
+      "output": "prediction_report (predicted_return_5d, interval, drivers, model_confidence), metrics train/val/test, walk_forward_summary, benchmark.multi_factor_vs_ml, feature_importance.",
+      "safety": "BACKTEST / RESEARCH ONLY regression forecast; simulation_only=true; no trade actions."
+    },
+    {
+      "name": "ml_alpha_portfolio",
+      "command": "ml-alpha-portfolio",
+      "purpose": "Multi-symbol ML Alpha portfolio research: per-symbol forecasts, cross-sectional rank, analytic allocation weights (equal/risk_parity/momentum), aggregate feature importance.",
+      "parameters": {
+        "symbols": {
+          "type": "array",
+          "required": true,
+          "minItems": 2,
+          "description": "A-share symbols (e.g. 600519.SH, 000001.SZ)."
+        },
+        "start_date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD"
+        },
+        "end_date": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD"
+        },
+        "allocation": {
+          "type": "string",
+          "required": false,
+          "enum": ["equal", "risk_parity", "momentum"],
+          "default": "equal",
+          "description": "Analytic research weights only; not trade sizing."
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "enum": ["summary", "compact", "full"],
+          "default": "summary"
+        },
+        "skip_sentiment": {
+          "type": "boolean",
+          "required": false,
+          "default": false
+        }
+      },
+      "output": "cross_section ranked forecasts, weights, aggregate_feature_importance, per-symbol member summaries.",
+      "safety": "BACKTEST / RESEARCH ONLY; simulation_only=true; no trade actions."
+    },
+    {
+      "name": "long_growth_portfolio",
+      "command": "long-growth-portfolio",
+      "purpose": "Long-horizon technology growth portfolio research for 6m-2y holdings. Separates core, satellite, watchlist, and reject buckets using growth quality, leadership, earnings support, valuation discipline, explainable business logic, expected CAGR/profit forecast, and explicit kill conditions.",
+      "parameters": {
+        "source": {
+          "type": "string",
+          "required": false,
+          "default": "scan_top",
+          "enum": ["scan_top"],
+          "description": "When symbols are omitted, use scan_top candidates as the candidate source."
+        },
+        "symbols": {
+          "type": "array",
+          "required": false,
+          "description": "Optional explicit A-share symbols. When provided, bypasses scan_top source selection."
+        },
+        "limit": {
+          "type": "integer",
+          "required": false,
+          "default": 8,
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Maximum number of candidates to evaluate."
+        },
+        "holding_period": {
+          "type": "string",
+          "required": false,
+          "default": "6m_2y",
+          "description": "Intended holding horizon label."
+        },
+        "theme": {
+          "type": "string",
+          "required": false,
+          "default": "tech_growth",
+          "description": "Research theme; v1 is optimized for technology growth."
+        },
+        "output_mode": {
+          "type": "string",
+          "required": false,
+          "enum": ["summary", "compact", "full"],
+          "default": "compact"
+        }
+      },
+      "output": "JSON portfolio_summary plus core_candidates, satellite_candidates, watchlist, reject_list, evidence/evidence_gaps, expected_cagr/profit_forecast_2y, kill_conditions, position sizing bounds, and risk_summary.",
+      "safety": "BACKTEST / RESEARCH ONLY; no broker connection, no real orders. Buckets are research classifications, not buy/sell commands."
+    },
+    {
+      "name": "signal_review",
+      "command": "signal-review",
+      "purpose": "Read-only five-session signal review. Validates a signal_review.input.v1 file, appends an immutable journal on batch, and writes review JSON plus a deterministic PNG. Does not change scanner scores, ranking, admission, or execution.",
+      "parameters": {
+        "action": {
+          "type": "string",
+          "required": true,
+          "enum": ["validate", "render", "batch"],
+          "description": "validate checks the input. render writes one chart. batch also appends the journal for a session."
+        },
+        "input": {
+          "type": "string",
+          "required": true,
+          "description": "Absolute path to a signal_review.input.v1 JSON file. Compact scanner summaries are rejected."
+        },
+        "as_of": {
+          "type": "string",
+          "required": false,
+          "description": "Timezone-qualified cutoff. as-known mode hides bars and outcomes after this time."
+        },
+        "mode": {
+          "type": "string",
+          "required": false,
+          "enum": ["review", "as-known"],
+          "default": "review"
+        },
+        "out": {
+          "type": "string",
+          "required": false,
+          "description": "Output directory for review.v1.json, metrics.csv, signal-review.png, and gallery pages."
+        },
+        "session": {
+          "type": "string",
+          "required": false,
+          "format": "YYYY-MM-DD",
+          "description": "Required for batch."
+        },
+        "signal": {
+          "type": "string",
+          "required": false,
+          "description": "signal_id to focus on the chart."
+        },
+        "journal": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true on render, append the immutable journal without treating the call as batch."
+        }
+      },
+      "output": "One JSON object on stdout: status, schema_version, run_id, as_of, artifacts, quality, errors. Artifact paths include sha256. Missing benchmarks degrade instead of becoming zero.",
+      "safety": "BACKTEST / RESEARCH ONLY. Read-only research chart. No orders, no ledger writes, no scanner score changes. Retrospective charts without known_time evidence are not tradable samples."
+    },
+    {
+      "name": "correlation_matrix",
+      "command": "correlation-matrix",
+      "purpose": "Compute pairwise price return correlation (Pearson + Spearman) for A-share symbols.",
+      "parameters": {
+        "symbols": {
+          "type": "array",
+          "required": true,
+          "minItems": 2,
+          "description": "List of A-share symbols (e.g. 600519.SH)."
+        },
+        "days": {
+          "type": "integer",
+          "required": false,
+          "default": 120,
+          "minimum": 20,
+          "maximum": 500,
+          "description": "Lookback trading days for aligned daily returns."
+        }
+      },
+      "output": "Standard envelope { ok, tool, data, error, metadata } with correlation matrix and low/negative correlation candidate pairs.",
+      "safety": "Research-only price correlation; does not place orders."
+    },
+    {
+      "name": "daily_post_market",
+      "command": "post-market",
+      "purpose": "Build daily_context_packet.json after market close: scanner top-K, pairs universe, sentiment alerts.",
+      "parameters": {
+        "max_symbols": {
+          "type": "integer",
+          "required": false,
+          "default": 30,
+          "minimum": 5,
+          "maximum": 200
+        },
+        "scan_top_k": {
+          "type": "integer",
+          "required": false,
+          "default": 5,
+          "minimum": 1,
+          "maximum": 50
+        },
+        "pairs_top_k": {
+          "type": "integer",
+          "required": false,
+          "default": 10,
+          "minimum": 1,
+          "maximum": 50
+        },
+        "pre_sort_by": {
+          "type": "string",
+          "required": false,
+          "enum": ["composite", "pct_chg", "amount", "turnover"],
+          "description": "Pre-scan funnel rank key from bulk market snapshot."
+        },
+        "min_amount": {
+          "type": "number",
+          "required": false,
+          "minimum": 0,
+          "description": "Pre-scan liquidity floor in CNY daily amount."
+        },
+        "max_symbols_per_sector": {
+          "type": "integer",
+          "required": false,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Max symbols per industry in pre-scan funnel."
+        },
+        "exclude_tech_names": {
+          "type": "boolean",
+          "required": false,
+          "description": "When false, allow main-board tech-name symbols into the pool."
+        },
+        "tech_mode": {
+          "type": "boolean",
+          "required": false,
+          "description": "Override config.scanner.tech_mode.enabled for this scan."
+        },
+        "require_volume_surprise": {
+          "type": "boolean",
+          "required": false,
+          "description": "When true, candidates must pass volume_ratio > 1.5."
+        }
+      },
+      "output": "JSON daily_context_packet.v1 with scanner, pairs, sentiment, and provenance; writes daily_context_packet.json.",
+      "safety": "Research-only batch workflow; no paper or real orders."
+    },
+    {
+      "name": "full_pipeline_check",
+      "command": "full-pipeline-check",
+      "purpose": "Run end-to-end pipeline smoke test and write full_pipeline_check_report.json.",
+      "parameters": {
+        "symbol": {
+          "type": "string",
+          "required": false,
+          "pattern": "^(?:[0-9]{6}\\.(SH|SZ)|[0-9]{6})$",
+          "description": "Optional symbol override (default from config.full_pipeline_check)."
+        }
+      },
+      "output": "JSON report with stages data/alpha_research/scan; asserts factor_orientation, share_volume_usable_ratio, fundamentals PE/PB/ROE.",
+      "safety": "Read-only diagnostics except writing report file; long-running."
+    },
+    {"name":"research_pipeline_register","command":"research-pipeline register","purpose":"Register a research hypothesis.","parameters":{"title":{"type":"string","required":true},"family":{"type":"string","required":false}},"output":"Hypothesis artifact.","safety":"Research artifact only; no orders."},
+    {"name":"research_pipeline_list","command":"research-pipeline list","purpose":"List registered research hypotheses.","parameters":{},"output":"Hypothesis list.","safety":"Read-only research metadata."},
+    {"name":"research_pipeline_run","command":"research-pipeline run","purpose":"Run a registered hypothesis through Alpha Research and promotion gates.","parameters":{"hypothesis_id":{"type":"string","required":true},"symbol":{"type":"string","required":true},"start_date":{"type":"string","required":false},"end_date":{"type":"string","required":false}},"output":"Experiment artifact and research gate.","safety":"Research-only; no paper or real orders."},
+    {"name":"research_pipeline_promote","command":"research-pipeline promote","purpose":"Replay a passing promotion gate and advance a research hypothesis.","parameters":{"hypothesis_id":{"type":"string","required":true},"experiment_id":{"type":"string","required":true}},"output":"Lifecycle transition.","safety":"Research lifecycle only; no orders."},
+    {"name":"research_pipeline_experiments","command":"research-pipeline experiments","purpose":"List experiments for one hypothesis.","parameters":{"hypothesis_id":{"type":"string","required":true}},"output":"Experiment list.","safety":"Read-only research metadata."},
+    {"name":"research_pipeline_snapshot","command":"research-pipeline snapshot","purpose":"Read a reproducible dataset snapshot.","parameters":{"snapshot_id":{"type":"string","required":true}},"output":"Dataset snapshot.","safety":"Read-only research artifact."},
+    {"name":"research_pipeline_review","command":"research-pipeline review","purpose":"Review lifecycle evidence, explicitly seal a completed research conclusion, settle a due decision, or evaluate already-settled decision quality.","parameters":{"hypothesis_id":{"type":"string","required":false},"decision_id":{"type":"string","required":false},"action":{"type":"string","required":false,"enum":["review","seal","settle","evaluate","memory"]},"experiment_id":{"type":"string","required":false},"confirm":{"type":"boolean","required":false},"as_of":{"type":"string","required":false},"benchmark":{"type":"string","required":false},"horizon_trading_days":{"type":"integer","required":false}},"output":"Hypothesis review, sealed research_decision.v1, research_decision_settlement.v1, PIT-safe memory, or decision_evaluation.v1.","safety":"Research/Shadow only. seal requires confirm=true; never mutates Human Ledger, paper state, orders, strategies, or parameter promotion."},
+    {"name":"research_pipeline_incubate","command":"research-pipeline incubate","purpose":"Start paper-only incubation for a promoted hypothesis.","parameters":{"hypothesis_id":{"type":"string","required":true},"experiment_id":{"type":"string","required":true}},"output":"Incubation artifact.","safety":"Paper-only research lifecycle; no orders."},
+    {"name":"research_pipeline_incubation_review","command":"research-pipeline incubation-review","purpose":"Review paper incubation evidence.","parameters":{"hypothesis_id":{"type":"string","required":true},"apply_retire":{"type":"boolean","required":false}},"output":"Incubation review.","safety":"Research lifecycle only; no orders."},
+    {"name":"research_pipeline_decay_review","command":"research-pipeline decay-review","purpose":"Assess research decay evidence.","parameters":{"hypothesis_id":{"type":"string","required":true},"apply_retire":{"type":"boolean","required":false}},"output":"Decay review.","safety":"Research lifecycle only; no orders."},
+    {"name":"research_pipeline_retire","command":"research-pipeline retire","purpose":"Retire a research hypothesis.","parameters":{"hypothesis_id":{"type":"string","required":true},"reason":{"type":"string","required":false}},"output":"Lifecycle transition.","safety":"Research lifecycle only; no orders."}
+  ]
+}

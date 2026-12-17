@@ -1,0 +1,12 @@
+{
+  "schema": "gabriella.capability-snapshot.v1",
+  "version": "0.54.0",
+  "tool_count": 48,
+  "manifest_sha256": "aa07aeade51fc76c48be34231cfc03e4ca2afe7ae1f34a85a3a7c8a96dc11369",
+  "skill_contract_sha256": "cde6d5de7b9b17f676ba9ce134f7f98d4b77d27a1003748de0fbc3381b990d73",
+  "wrapper_sha256": "7d726417e01b69aa6968f011ceaa8de4b1182e7e3c560aa054d9549994cf2ceb",
+  "research_pipeline_tools": 11,
+  "wrapper_support": "verified",
+  "generated_from": "github_main",
+  "generated_at": "2026-10-12T20:40:18+08:00"
+}

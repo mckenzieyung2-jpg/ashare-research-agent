@@ -1,0 +1,32 @@
+{
+  "schema": "sealed_strategy_router_protocol.v1",
+  "protocol_id": "strategy_router_next_unarmed_v1",
+  "status": "unarmed",
+  "banner": "BACKTEST / RESEARCH ONLY",
+  "simulation_only": true,
+  "dates": {
+    "development_signal_end": null,
+    "sealed_signal_start": null,
+    "sealed_signal_end": null
+  },
+  "evidence_identity": {
+    "dataset_hash": null,
+    "monthly_universe_hash": null,
+    "feature_schema_hash": null,
+    "fixed_strategy_parameter_hash": null,
+    "router_parameter_hash": null,
+    "execution_hash": null,
+    "cost_hash": null,
+    "random_seed": 42,
+    "code_revision": null
+  },
+  "controls": {
+    "fixed_strategy_first": true,
+    "router_second": true,
+    "identical_pit_universe_dates_costs_execution": true,
+    "single_consumption_only": true,
+    "human_arm_required": true,
+    "automatic_promotion": false,
+    "maximum_router_status": "experimental_shadow"
+  }
+}
